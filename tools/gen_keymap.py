@@ -22,31 +22,24 @@ RIGHT = [*range(6, 12), *range(18, 24), *range(30, 36), *range(42, 48), 51, 52, 
 THUMBS = list(range(48, 56))
 assert sorted(LEFT + RIGHT) == list(range(56))
 
-# ── accents : disposition système US International ─────────────────────────
-# Directs (AltGr + touche) : name, touche, label -> mod-morph entre deux &kp
-ACC_DIRECT = [("eac", "RA(E)", "é"), ("cce", "RA(COMMA)", "ç"), ("oe", "RA(K)", "œ")]
-# Séquences (touche morte puis lettre) : name, dead key, letter, label
-ACC_SEQ = [
-    ("egr", "GRAVE", "E", "è"), ("agr", "GRAVE", "A", "à"), ("ugr", "GRAVE", "U", "ù"),
-    ("eci", "CARET", "E", "ê"), ("aci", "CARET", "A", "â"), ("ici", "CARET", "I", "î"),
-    ("oci", "CARET", "O", "ô"), ("uci", "CARET", "U", "û"),
-    ("etr", "DQT", "E", "ë"), ("itr", "DQT", "I", "ï"), ("utr", "DQT", "U", "ü"),
+# ── accents plug and play ──────────────────────────────────────────────────
+# Windows : code Alt décimal (Verr Num actif) ; Linux : Ctrl+Shift+U + hexa + SPACE
+# name, label, Windows min/maj, Linux min/maj
+ACCENTS = [
+    ("eac", "é", "0233", "0201", "e9", "c9"), ("egr", "è", "0232", "0200", "e8", "c8"),
+    ("eci", "ê", "0234", "0202", "ea", "ca"), ("etr", "ë", "0235", "0203", "eb", "cb"),
+    ("agr", "à", "0224", "0192", "e0", "c0"), ("aci", "â", "0226", "0194", "e2", "c2"),
+    ("cce", "ç", "0231", "0199", "e7", "c7"), ("ugr", "ù", "0249", "0217", "f9", "d9"),
+    ("uci", "û", "0251", "0219", "fb", "db"), ("utr", "ü", "0252", "0220", "fc", "dc"),
+    ("ici", "î", "0238", "0206", "ee", "ce"), ("itr", "ï", "0239", "0207", "ef", "cf"),
+    ("oci", "ô", "0244", "0212", "f4", "d4"), ("oe", "œ", "0156", "0140", "153", "152"),
 ]
-# Sans majuscule (&kp simple) : binding, label
-ACC_SINGLE = [("&kp RA(LBKT)", "«"), ("&kp RA(RBKT)", "»"), ("&kp RA(N5)", "€")]
-
-# ── touches mortes neutralisées : la touche puis SPACE ─────────────────────
-# Macros simples : name, touche, label
-LIT_MACROS = [
-    ("lit_apos", "SQT", "'"), ("lit_dqt", "DQT", "\""), ("lit_caret", "CARET", "^"),
-    ("lit_tilde", "TILDE", "~"), ("lit_grave", "GRAVE", "`"),
+# Sans majuscule (macro seule) : name, label, Windows, Linux
+ACC_SINGLE = [
+    ("laquo", "«", "0171", "ab"), ("raquo", "»", "0187", "bb"), ("euro", "€", "0128", "20ac"),
+    ("mdash", "—", "0151", "2014"), ("ellip", "…", "0133", "2026"),
 ]
-# Mod-morphs Shift : name, sans Shift, avec Shift, label
-LIT_MORPHS = [
-    ("lit_sqt", "&lit_apos", "&lit_dqt", "'"),
-    ("lit_grv", "&lit_grave", "&lit_tilde", "`"),
-    ("lit_6", "&kp N6", "&lit_caret", "6"),
-]
+OSES = [("w", "Windows"), ("l", "Linux")]
 CODE = [
     ("op_arrow", ["EQUAL", "GREATER_THAN"], "=>"),
     ("op_neq", ["EXCL", "EQUAL"], "!="),
@@ -55,24 +48,55 @@ CODE = [
 ]
 
 LABELS = {}
-for n, _, lab in ACC_DIRECT: LABELS["&" + n] = lab
-for n, _, _, lab in ACC_SEQ: LABELS["&" + n] = lab
-for b, lab in ACC_SINGLE: LABELS[b] = lab
+for o, _ in OSES:
+    for n, lab, *_ in ACCENTS + ACC_SINGLE: LABELS[f"&{o}_{n}"] = lab
 for n, _, lab in CODE: LABELS["&" + n] = lab
-for n, _, _, lab in LIT_MORPHS: LABELS["&" + n] = lab
-for n, _, lab in LIT_MACROS: LABELS["&" + n] = lab
 
-def macro(name, seq, comment):
+def macro(name, seq, comment, ms=10):
     keys = " ".join("&kp " + k for k in seq)
     return f"""        // {comment}
         {name}: {name} {{
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <10>;
-            tap-ms = <10>;
+            wait-ms = <{ms}>;
+            tap-ms = <{ms}>;
             bindings = <&macro_tap {keys}>;
         }};
 """
+
+def win_macro(name, code, comment):
+    assert len(code) == 4 and code.isdigit(), code
+    keys = " ".join(f"&kp KP_N{d}" for d in code)
+    return f"""        // {comment}
+        {name}: {name} {{
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings =
+                <&macro_press &kp LALT>,
+                <&macro_tap {keys}>,
+                <&macro_release &kp LALT>;
+        }};
+"""
+
+def lnx_macro(name, hexa, comment):
+    keys = " ".join("&kp " + (f"N{c}" if c.isdigit() else c.upper()) for c in hexa)
+    return f"""        // {comment}
+        {name}: {name} {{
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings =
+                <&macro_tap &kp LC(LS(U))>,
+                <&macro_tap {keys}>,
+                <&macro_tap &kp SPACE>;
+        }};
+"""
+
+def os_macro(o, name, code, comment):
+    return (win_macro if o == "w" else lnx_macro)(name, code, comment)
 
 def morph(name, lo, up, comment=None):
     head = f"        // {comment}\n" if comment else ""
@@ -102,11 +126,11 @@ def mk(name, disp, doc, r0, r1, r2, r3, th):
 
 L = []
 L.append(mk("base", "Base", "0 BASE - QWERTY + home row mods (A/S/D/F = GUI/ALT/CTRL/SHIFT, J/K/L/; = SHIFT/CTRL/ALT/GUI)",
-    kp("ESC", "N1", "N2", "N3", "N4", "N5") + ["&lit_6"] + kp("N7", "N8", "N9", "N0", "EQUAL"),
+    kp("ESC", "N1", "N2", "N3", "N4", "N5", "N6", "N7", "N8", "N9", "N0", "EQUAL"),
     kp("TAB", "Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P", "MINUS"),
     ["&kp LSHIFT", "&hml LGUI A", "&hml LALT S", "&hml LCTRL D", "&hml LSHIFT F", "&kp G",
-     "&kp H", "&hmr RSHIFT J", "&hmr RCTRL K", "&hmr LALT L", "&hmr RGUI SEMI", "&lit_sqt"],
-    ["&lit_grv"] + kp("Z", "X", "C", "V", "B", "N", "M", "COMMA", "DOT", "SLASH", "BSLH"),
+     "&kp H", "&hmr RSHIFT J", "&hmr RCTRL K", "&hmr LALT L", "&hmr RGUI SEMI", "&kp SQT"],
+    kp("GRAVE", "Z", "X", "C", "V", "B", "N", "M", "COMMA", "DOT", "SLASH", "BSLH"),
     ["&kp SPACE", "&navdev NAV DEV", "&tog SOURIS", "&kp ENTER", "&mo ACC",
      "&kp BSPC", "&kp LCTRL", "&mo SYM"]))
 
@@ -117,18 +141,22 @@ L.append(mk("souris", "Souris", "1 SOURIS - toggle ; main droite transparente",
     [T, "&kp LC(Z)", "&kp LC(X)", "&kp LC(C)", "&kp LC(V)", "&kp LC(Y)"] + [T] * 6,
     ["&mkp LCLK", "&mo SCROLL", "&tog SOURIS", T, T, "&mo SNIP", "&mkp RCLK", T]))
 
-L.append(mk("acc", "Accents", "2 ACC - accents US International ; Shift au pouce (54) pour les majuscules",
-    [T] * 12,
-    [T, "&etr", "&eci", "&eac", "&egr", T, T, "&ugr", "&ici", "&oci", "&oe", N],
-    [T, "&agr", "&aci", "&kp RA(LBKT)", "&kp RA(RBKT)", T, T, "&uci", "&itr", "&utr", T, T],
-    [T, T, T, "&cce", "&kp RA(N5)", T, T, T, T, N, T, T],
-    [T, T, T, T, T, T, "&kp LSHIFT", T]))
+def acc_layer(o, name, disp, doc):
+    a = lambda n: f"&{o}_{n}"
+    return mk(name, disp, doc,
+        [T] * 12,
+        [T, a("etr"), a("eci"), a("eac"), a("egr"), T, T, a("ugr"), a("ici"), a("oci"), a("oe"), a("mdash")],
+        [T, a("agr"), a("aci"), a("laquo"), a("raquo"), T, T, a("uci"), a("itr"), a("utr"), T, T],
+        [T, T, T, a("cce"), a("euro"), T, T, T, T, a("ellip"), T, T],
+        [T, T, T, T, T, T, "&kp LSHIFT", T])
+
+L.append(acc_layer("w", "acc", "Accents", "2 ACC - accents Windows (codes Alt, Verr Num actif) ; Shift au pouce (54) pour les majuscules"))
 
 L.append(mk("sym", "Sym", "3 SYM - ouvrants a gauche, fermants a droite (miroir)",
     [T] * 12,
-    [T] + kp("EXCL", "AT", "HASH", "DLLR", "PRCNT") + ["&lit_caret"] + kp("AMPS", "STAR", "QMARK", "SLASH", "SEMI"),
-    [T] + kp("LESS_THAN", "LBRC", "LBKT", "LPAR", "EQUAL", "MINUS", "RPAR", "RBKT", "RBRC", "GREATER_THAN") + ["&lit_dqt"],
-    [T, "&lit_tilde", "&kp PIPE", "&lit_grave", "&kp PLUS", "&kp COLON", T, "&op_arrow", "&op_neq", "&op_and", "&op_or", T],
+    [T] + kp("EXCL", "AT", "HASH", "DLLR", "PRCNT", "CARET", "AMPS", "STAR", "QMARK", "SLASH", "SEMI"),
+    [T] + kp("LESS_THAN", "LBRC", "LBKT", "LPAR", "EQUAL", "MINUS", "RPAR", "RBKT", "RBRC", "GREATER_THAN", "DQT"),
+    [T] + kp("TILDE", "PIPE", "GRAVE", "PLUS", "COLON") + [T, "&op_arrow", "&op_neq", "&op_and", "&op_or", T],
     [T] * 8))
 
 L.append(mk("nav", "Nav", "4 NAV - maintien du pouce 49",
@@ -150,15 +178,23 @@ L.append(mk("dev", "Dev", "5 DEV - appui court sur 49 (sticky layer, une seule t
 
 L.append(mk("rgl", "Reglages", "6 RGL - NAV + SYM maintenus ensemble (conditional layer)",
     ["&bootloader"] + [N] * 10 + ["&bootloader"],
-    [N, "&bt BT_SEL 0", "&bt BT_SEL 1", "&bt BT_SEL 2", "&bt BT_CLR", "&out OUT_TOG"] + [N] * 6,
+    ["&tog LNX", "&bt BT_SEL 0", "&bt BT_SEL 1", "&bt BT_SEL 2", "&bt BT_CLR", "&out OUT_TOG"] + [N] * 6,
     ["&sys_reset"] + kp("C_PREV", "C_PP", "C_NEXT", "C_MUTE") + [N, N] + kp("C_VOL_DN", "C_VOL_UP") + [N, N, "&sys_reset"],
-    [N, "&kp CAPS"] + [N] * 10,
+    [N, "&kp CAPS", "&kp KP_NUM"] + [N] * 9,
     [T] * 8))
 
 L.append(mk("scroll", "Scroll", "7 SCROLL - transparent ; le pilote trackball passe en defilement (scroll-layers)",
     [T] * 12, [T] * 12, [T] * 12, [T] * 12, [T] * 8))
 L.append(mk("snip", "Snipe", "8 SNIP - transparent ; le pilote trackball passe en mode precis (snipe-layers)",
     [T] * 12, [T] * 12, [T] * 12, [T] * 12, [T] * 8))
+L.append(mk("lnx", "Linux", "9 LNX - mode Linux (toggle depuis RGL) ; pouce 52 = ACC_LNX",
+    [T] * 12, [T] * 12, [T] * 12, [T] * 12, [T] * 4 + ["&mo ACC_LNX"] + [T] * 3))
+L.append(acc_layer("l", "acc_lnx", "Accents Linux", "10 ACC_LNX - accents Linux (Ctrl+Shift+U + hexa) ; Shift au pouce (54) pour les majuscules"))
+
+# Contrôles de position demandés
+_rgl = next(l for l in L if l["name"] == "rgl"); _fl = [b for r in _rgl["rows"] for b in r]
+assert _fl[12] == "&tog LNX" and _fl[25] == "&kp C_PREV" and _fl[37] == "&kp CAPS" and _fl[38] == "&kp KP_NUM"
+_lnx = next(l for l in L if l["name"] == "lnx"); assert _lnx["th"][52 - 48] == "&mo ACC_LNX"
 
 LABELS.update({
     "&trans": "", "&none": "xxx", "&bootloader": "BOOT", "&sys_reset": "RESET",
@@ -174,7 +210,8 @@ LABELS.update({
     "&hml LSHIFT F": "F/SFT", "&hmr RSHIFT J": "J/SFT", "&hmr RCTRL K": "K/CTL",
     "&hmr LALT L": "L/ALT", "&hmr RGUI SEMI": ";/GUI", "&navdev NAV DEV": "NAV/DEV",
     "&tog SOURIS": "SOURIS", "&mo ACC": "ACC", "&mo SYM": "SYM", "&ls_mclk": "S+MCLK",
-    "&mkp MB4": "MB4", "&mkp MB5": "MB5", "&tog SCROLL": "tSCRL", "&tog SNIP": "tSNIP",
+    "&mkp MB4": "MB4", "&mkp MB5": "MB5", "&tog SCROLL": "tSCRL", "&tog SNIP": "tSNIP", "&tog LNX": "tLNX", "&kp KP_NUM": "NUMLK",
+    "&mo ACC_LNX": "ACC_LNX",
     "&mkp MCLK": "MCLK", "&mkp RCLK": "RCLK", "&mkp LCLK": "LCLK", "&drag_on": "DRAG",
     "&mo SCROLL": "SCROLL", "&mo SNIP": "SNIP", "&kp PG_UP": "PGUP", "&kp PG_DN": "PGDN",
     "&kp C_PREV": "PREV", "&kp C_PP": "PLAY", "&kp C_NEXT": "NEXT", "&kp C_MUTE": "MUTE",
@@ -231,15 +268,17 @@ def bindings_block(l):
     return "\n".join(lines)
 
 # ── assemble ───────────────────────────────────────────────────────────────
-behav = []
-for n, k, lab in ACC_DIRECT:
-    behav.append(morph(n, f"&kp {k}", f"&kp LS({k})", f"{lab} : {k} (majuscule : LS({k}))"))
-for n, d, l, lab in ACC_SEQ:
-    behav.append(macro(f"mlo_{n}", [d, l], f"{lab} minuscule : {d} puis {l}"))
-    behav.append(macro(f"mup_{n}", [d, f"LS({l})"], f"{lab} majuscule : {d} puis LS({l})"))
-    behav.append(morph(n, f"&mlo_{n}", f"&mup_{n}"))
-behav_lit = [macro(n, [k, "SPACE"], f"{lab} litteral : {k} puis SPACE") for n, k, lab in LIT_MACROS]
-behav_lit += [morph(n, lo, up, f"{lab} : sans Shift {lo}, avec Shift {up}") for n, lo, up, lab in LIT_MORPHS]
+behav = {}
+for o, osname in OSES:
+    out = []
+    for n, lab, wlo, wup, llo, lup in ACCENTS:
+        lo, up = (wlo, wup) if o == "w" else (llo, lup)
+        out.append(os_macro(o, f"{o}_{n}_lo", lo, f"{lab} minuscule ({osname}) : {lo}"))
+        out.append(os_macro(o, f"{o}_{n}_up", up, f"{lab} majuscule ({osname}) : {up}"))
+        out.append(morph(f"{o}_{n}", f"&{o}_{n}_lo", f"&{o}_{n}_up"))
+    for n, lab, w, l in ACC_SINGLE:
+        out.append(os_macro(o, f"{o}_{n}", w if o == "w" else l, f"{lab} ({osname}) : {w if o == 'w' else l}"))
+    behav[o] = out
 behav_code = [macro(n, s, f"{lab}") for n, s, lab in CODE]
 
 layers_txt = []
@@ -262,6 +301,7 @@ src = f"""// ══════════════════════�
 //  ZMK v0.3
 //
 //  Layers : 0 BASE  1 SOURIS  2 ACC  3 SYM  4 NAV  5 DEV  6 RGL  7 SCROLL  8 SNIP
+//           9 LNX  10 ACC_LNX
 //  SCROLL (7) et SNIP (8) doivent correspondre a scroll-layers / snipe-layers
 //  dans charybdis_right.overlay.
 //
@@ -269,9 +309,9 @@ src = f"""// ══════════════════════�
 //              48 49 50 = pouces gauche haut (ext -> int) | 51 52 = droite haut (int -> ext)
 //              53 54    = pouces gauche bas  (ext -> int) | 55    = droite bas
 //
-//  Disposition système requise : US International (Windows : États-Unis - International ;
-//  Linux : English (US, intl., with dead keys)).
-//  Les touches mortes ' " ` ~ ^ de BASE et SYM sont neutralisées (touche puis SPACE).
+//  Accents : codes Alt (Windows, Verr Num actif) ou Ctrl+Shift+U (Linux, sélecteur
+//  NAV+SYM → touche OS). Aucun logiciel ni réglage système requis.
+//  Le clavier démarre en mode Windows.
 // ═══════════════════════════════════════════════════════════════════════════════
 
 #include <behaviors.dtsi>
@@ -297,6 +337,8 @@ src = f"""// ══════════════════════�
 #define RGL    6
 #define SCROLL 7
 #define SNIP   8
+#define LNX    9
+#define ACC_LNX 10
 
 &lt {{
     tapping-term-ms = <200>;
@@ -395,10 +437,10 @@ src = f"""// ══════════════════════�
             bindings = <&mo>, <&sl>;
         }};
 
-        // ─── Accents US International (mod-morph Shift : minuscule / majuscule)
-{''.join(behav)}
-        // ─── Touches mortes neutralisees (touche puis SPACE) ──────────────────
-{''.join(behav_lit)}
+        // ─── Accents Windows : code Alt decimal, Verr Num actif (layer ACC) ──
+{''.join(behav['w'])}
+        // ─── Accents Linux : Ctrl+Shift+U, hexa, SPACE (layer ACC_LNX) ─────────
+{''.join(behav['l'])}
         // ─── Operateurs de code ───────────────────────────────────────────────
 {''.join(behav_code)}
         // ─── Souris ───────────────────────────────────────────────────────────

@@ -3,6 +3,7 @@
 //  ZMK v0.3
 //
 //  Layers : 0 BASE  1 SOURIS  2 ACC  3 SYM  4 NAV  5 DEV  6 RGL  7 SCROLL  8 SNIP
+//           9 LNX  10 ACC_LNX
 //  SCROLL (7) et SNIP (8) doivent correspondre a scroll-layers / snipe-layers
 //  dans charybdis_right.overlay.
 //
@@ -10,9 +11,9 @@
 //              48 49 50 = pouces gauche haut (ext -> int) | 51 52 = droite haut (int -> ext)
 //              53 54    = pouces gauche bas  (ext -> int) | 55    = droite bas
 //
-//  Disposition système requise : US International (Windows : États-Unis - International ;
-//  Linux : English (US, intl., with dead keys)).
-//  Les touches mortes ' " ` ~ ^ de BASE et SYM sont neutralisées (touche puis SPACE).
+//  Accents : codes Alt (Windows, Verr Num actif) ou Ctrl+Shift+U (Linux, sélecteur
+//  NAV+SYM → touche OS). Aucun logiciel ni réglage système requis.
+//  Le clavier démarre en mode Windows.
 // ═══════════════════════════════════════════════════════════════════════════════
 
 #include <behaviors.dtsi>
@@ -38,6 +39,8 @@
 #define RGL    6
 #define SCROLL 7
 #define SNIP   8
+#define LNX    9
+#define ACC_LNX 10
 
 &lt {
     tapping-term-ms = <200>;
@@ -142,332 +145,902 @@
             bindings = <&mo>, <&sl>;
         };
 
-        // ─── Accents US International (mod-morph Shift : minuscule / majuscule)
-        // é : RA(E) (majuscule : LS(RA(E)))
-        eac: eac {
+        // ─── Accents Windows : code Alt decimal, Verr Num actif (layer ACC) ──
+        // é minuscule (Windows) : 0233
+        w_eac_lo: w_eac_lo {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings =
+                <&macro_press &kp LALT>,
+                <&macro_tap &kp KP_N0 &kp KP_N2 &kp KP_N3 &kp KP_N3>,
+                <&macro_release &kp LALT>;
+        };
+        // é majuscule (Windows) : 0201
+        w_eac_up: w_eac_up {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings =
+                <&macro_press &kp LALT>,
+                <&macro_tap &kp KP_N0 &kp KP_N2 &kp KP_N0 &kp KP_N1>,
+                <&macro_release &kp LALT>;
+        };
+        w_eac: w_eac {
             compatible = "zmk,behavior-mod-morph";
             #binding-cells = <0>;
-            bindings = <&kp RA(E)>, <&kp LS(RA(E))>;
+            bindings = <&w_eac_lo>, <&w_eac_up>;
             mods = <(MOD_LSFT|MOD_RSFT)>;
         };
-        // ç : RA(COMMA) (majuscule : LS(RA(COMMA)))
-        cce: cce {
+        // è minuscule (Windows) : 0232
+        w_egr_lo: w_egr_lo {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings =
+                <&macro_press &kp LALT>,
+                <&macro_tap &kp KP_N0 &kp KP_N2 &kp KP_N3 &kp KP_N2>,
+                <&macro_release &kp LALT>;
+        };
+        // è majuscule (Windows) : 0200
+        w_egr_up: w_egr_up {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings =
+                <&macro_press &kp LALT>,
+                <&macro_tap &kp KP_N0 &kp KP_N2 &kp KP_N0 &kp KP_N0>,
+                <&macro_release &kp LALT>;
+        };
+        w_egr: w_egr {
             compatible = "zmk,behavior-mod-morph";
             #binding-cells = <0>;
-            bindings = <&kp RA(COMMA)>, <&kp LS(RA(COMMA))>;
+            bindings = <&w_egr_lo>, <&w_egr_up>;
             mods = <(MOD_LSFT|MOD_RSFT)>;
         };
-        // œ : RA(K) (majuscule : LS(RA(K)))
-        oe: oe {
+        // ê minuscule (Windows) : 0234
+        w_eci_lo: w_eci_lo {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings =
+                <&macro_press &kp LALT>,
+                <&macro_tap &kp KP_N0 &kp KP_N2 &kp KP_N3 &kp KP_N4>,
+                <&macro_release &kp LALT>;
+        };
+        // ê majuscule (Windows) : 0202
+        w_eci_up: w_eci_up {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings =
+                <&macro_press &kp LALT>,
+                <&macro_tap &kp KP_N0 &kp KP_N2 &kp KP_N0 &kp KP_N2>,
+                <&macro_release &kp LALT>;
+        };
+        w_eci: w_eci {
             compatible = "zmk,behavior-mod-morph";
             #binding-cells = <0>;
-            bindings = <&kp RA(K)>, <&kp LS(RA(K))>;
+            bindings = <&w_eci_lo>, <&w_eci_up>;
             mods = <(MOD_LSFT|MOD_RSFT)>;
         };
-        // è minuscule : GRAVE puis E
-        mlo_egr: mlo_egr {
+        // ë minuscule (Windows) : 0235
+        w_etr_lo: w_etr_lo {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <10>;
-            tap-ms = <10>;
-            bindings = <&macro_tap &kp GRAVE &kp E>;
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings =
+                <&macro_press &kp LALT>,
+                <&macro_tap &kp KP_N0 &kp KP_N2 &kp KP_N3 &kp KP_N5>,
+                <&macro_release &kp LALT>;
         };
-        // è majuscule : GRAVE puis LS(E)
-        mup_egr: mup_egr {
+        // ë majuscule (Windows) : 0203
+        w_etr_up: w_etr_up {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <10>;
-            tap-ms = <10>;
-            bindings = <&macro_tap &kp GRAVE &kp LS(E)>;
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings =
+                <&macro_press &kp LALT>,
+                <&macro_tap &kp KP_N0 &kp KP_N2 &kp KP_N0 &kp KP_N3>,
+                <&macro_release &kp LALT>;
         };
-        egr: egr {
+        w_etr: w_etr {
             compatible = "zmk,behavior-mod-morph";
             #binding-cells = <0>;
-            bindings = <&mlo_egr>, <&mup_egr>;
+            bindings = <&w_etr_lo>, <&w_etr_up>;
             mods = <(MOD_LSFT|MOD_RSFT)>;
         };
-        // à minuscule : GRAVE puis A
-        mlo_agr: mlo_agr {
+        // à minuscule (Windows) : 0224
+        w_agr_lo: w_agr_lo {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <10>;
-            tap-ms = <10>;
-            bindings = <&macro_tap &kp GRAVE &kp A>;
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings =
+                <&macro_press &kp LALT>,
+                <&macro_tap &kp KP_N0 &kp KP_N2 &kp KP_N2 &kp KP_N4>,
+                <&macro_release &kp LALT>;
         };
-        // à majuscule : GRAVE puis LS(A)
-        mup_agr: mup_agr {
+        // à majuscule (Windows) : 0192
+        w_agr_up: w_agr_up {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <10>;
-            tap-ms = <10>;
-            bindings = <&macro_tap &kp GRAVE &kp LS(A)>;
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings =
+                <&macro_press &kp LALT>,
+                <&macro_tap &kp KP_N0 &kp KP_N1 &kp KP_N9 &kp KP_N2>,
+                <&macro_release &kp LALT>;
         };
-        agr: agr {
+        w_agr: w_agr {
             compatible = "zmk,behavior-mod-morph";
             #binding-cells = <0>;
-            bindings = <&mlo_agr>, <&mup_agr>;
+            bindings = <&w_agr_lo>, <&w_agr_up>;
             mods = <(MOD_LSFT|MOD_RSFT)>;
         };
-        // ù minuscule : GRAVE puis U
-        mlo_ugr: mlo_ugr {
+        // â minuscule (Windows) : 0226
+        w_aci_lo: w_aci_lo {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <10>;
-            tap-ms = <10>;
-            bindings = <&macro_tap &kp GRAVE &kp U>;
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings =
+                <&macro_press &kp LALT>,
+                <&macro_tap &kp KP_N0 &kp KP_N2 &kp KP_N2 &kp KP_N6>,
+                <&macro_release &kp LALT>;
         };
-        // ù majuscule : GRAVE puis LS(U)
-        mup_ugr: mup_ugr {
+        // â majuscule (Windows) : 0194
+        w_aci_up: w_aci_up {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <10>;
-            tap-ms = <10>;
-            bindings = <&macro_tap &kp GRAVE &kp LS(U)>;
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings =
+                <&macro_press &kp LALT>,
+                <&macro_tap &kp KP_N0 &kp KP_N1 &kp KP_N9 &kp KP_N4>,
+                <&macro_release &kp LALT>;
         };
-        ugr: ugr {
+        w_aci: w_aci {
             compatible = "zmk,behavior-mod-morph";
             #binding-cells = <0>;
-            bindings = <&mlo_ugr>, <&mup_ugr>;
+            bindings = <&w_aci_lo>, <&w_aci_up>;
             mods = <(MOD_LSFT|MOD_RSFT)>;
         };
-        // ê minuscule : CARET puis E
-        mlo_eci: mlo_eci {
+        // ç minuscule (Windows) : 0231
+        w_cce_lo: w_cce_lo {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <10>;
-            tap-ms = <10>;
-            bindings = <&macro_tap &kp CARET &kp E>;
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings =
+                <&macro_press &kp LALT>,
+                <&macro_tap &kp KP_N0 &kp KP_N2 &kp KP_N3 &kp KP_N1>,
+                <&macro_release &kp LALT>;
         };
-        // ê majuscule : CARET puis LS(E)
-        mup_eci: mup_eci {
+        // ç majuscule (Windows) : 0199
+        w_cce_up: w_cce_up {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <10>;
-            tap-ms = <10>;
-            bindings = <&macro_tap &kp CARET &kp LS(E)>;
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings =
+                <&macro_press &kp LALT>,
+                <&macro_tap &kp KP_N0 &kp KP_N1 &kp KP_N9 &kp KP_N9>,
+                <&macro_release &kp LALT>;
         };
-        eci: eci {
+        w_cce: w_cce {
             compatible = "zmk,behavior-mod-morph";
             #binding-cells = <0>;
-            bindings = <&mlo_eci>, <&mup_eci>;
+            bindings = <&w_cce_lo>, <&w_cce_up>;
             mods = <(MOD_LSFT|MOD_RSFT)>;
         };
-        // â minuscule : CARET puis A
-        mlo_aci: mlo_aci {
+        // ù minuscule (Windows) : 0249
+        w_ugr_lo: w_ugr_lo {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <10>;
-            tap-ms = <10>;
-            bindings = <&macro_tap &kp CARET &kp A>;
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings =
+                <&macro_press &kp LALT>,
+                <&macro_tap &kp KP_N0 &kp KP_N2 &kp KP_N4 &kp KP_N9>,
+                <&macro_release &kp LALT>;
         };
-        // â majuscule : CARET puis LS(A)
-        mup_aci: mup_aci {
+        // ù majuscule (Windows) : 0217
+        w_ugr_up: w_ugr_up {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <10>;
-            tap-ms = <10>;
-            bindings = <&macro_tap &kp CARET &kp LS(A)>;
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings =
+                <&macro_press &kp LALT>,
+                <&macro_tap &kp KP_N0 &kp KP_N2 &kp KP_N1 &kp KP_N7>,
+                <&macro_release &kp LALT>;
         };
-        aci: aci {
+        w_ugr: w_ugr {
             compatible = "zmk,behavior-mod-morph";
             #binding-cells = <0>;
-            bindings = <&mlo_aci>, <&mup_aci>;
+            bindings = <&w_ugr_lo>, <&w_ugr_up>;
             mods = <(MOD_LSFT|MOD_RSFT)>;
         };
-        // î minuscule : CARET puis I
-        mlo_ici: mlo_ici {
+        // û minuscule (Windows) : 0251
+        w_uci_lo: w_uci_lo {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <10>;
-            tap-ms = <10>;
-            bindings = <&macro_tap &kp CARET &kp I>;
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings =
+                <&macro_press &kp LALT>,
+                <&macro_tap &kp KP_N0 &kp KP_N2 &kp KP_N5 &kp KP_N1>,
+                <&macro_release &kp LALT>;
         };
-        // î majuscule : CARET puis LS(I)
-        mup_ici: mup_ici {
+        // û majuscule (Windows) : 0219
+        w_uci_up: w_uci_up {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <10>;
-            tap-ms = <10>;
-            bindings = <&macro_tap &kp CARET &kp LS(I)>;
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings =
+                <&macro_press &kp LALT>,
+                <&macro_tap &kp KP_N0 &kp KP_N2 &kp KP_N1 &kp KP_N9>,
+                <&macro_release &kp LALT>;
         };
-        ici: ici {
+        w_uci: w_uci {
             compatible = "zmk,behavior-mod-morph";
             #binding-cells = <0>;
-            bindings = <&mlo_ici>, <&mup_ici>;
+            bindings = <&w_uci_lo>, <&w_uci_up>;
             mods = <(MOD_LSFT|MOD_RSFT)>;
         };
-        // ô minuscule : CARET puis O
-        mlo_oci: mlo_oci {
+        // ü minuscule (Windows) : 0252
+        w_utr_lo: w_utr_lo {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <10>;
-            tap-ms = <10>;
-            bindings = <&macro_tap &kp CARET &kp O>;
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings =
+                <&macro_press &kp LALT>,
+                <&macro_tap &kp KP_N0 &kp KP_N2 &kp KP_N5 &kp KP_N2>,
+                <&macro_release &kp LALT>;
         };
-        // ô majuscule : CARET puis LS(O)
-        mup_oci: mup_oci {
+        // ü majuscule (Windows) : 0220
+        w_utr_up: w_utr_up {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <10>;
-            tap-ms = <10>;
-            bindings = <&macro_tap &kp CARET &kp LS(O)>;
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings =
+                <&macro_press &kp LALT>,
+                <&macro_tap &kp KP_N0 &kp KP_N2 &kp KP_N2 &kp KP_N0>,
+                <&macro_release &kp LALT>;
         };
-        oci: oci {
+        w_utr: w_utr {
             compatible = "zmk,behavior-mod-morph";
             #binding-cells = <0>;
-            bindings = <&mlo_oci>, <&mup_oci>;
+            bindings = <&w_utr_lo>, <&w_utr_up>;
             mods = <(MOD_LSFT|MOD_RSFT)>;
         };
-        // û minuscule : CARET puis U
-        mlo_uci: mlo_uci {
+        // î minuscule (Windows) : 0238
+        w_ici_lo: w_ici_lo {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <10>;
-            tap-ms = <10>;
-            bindings = <&macro_tap &kp CARET &kp U>;
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings =
+                <&macro_press &kp LALT>,
+                <&macro_tap &kp KP_N0 &kp KP_N2 &kp KP_N3 &kp KP_N8>,
+                <&macro_release &kp LALT>;
         };
-        // û majuscule : CARET puis LS(U)
-        mup_uci: mup_uci {
+        // î majuscule (Windows) : 0206
+        w_ici_up: w_ici_up {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <10>;
-            tap-ms = <10>;
-            bindings = <&macro_tap &kp CARET &kp LS(U)>;
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings =
+                <&macro_press &kp LALT>,
+                <&macro_tap &kp KP_N0 &kp KP_N2 &kp KP_N0 &kp KP_N6>,
+                <&macro_release &kp LALT>;
         };
-        uci: uci {
+        w_ici: w_ici {
             compatible = "zmk,behavior-mod-morph";
             #binding-cells = <0>;
-            bindings = <&mlo_uci>, <&mup_uci>;
+            bindings = <&w_ici_lo>, <&w_ici_up>;
             mods = <(MOD_LSFT|MOD_RSFT)>;
         };
-        // ë minuscule : DQT puis E
-        mlo_etr: mlo_etr {
+        // ï minuscule (Windows) : 0239
+        w_itr_lo: w_itr_lo {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <10>;
-            tap-ms = <10>;
-            bindings = <&macro_tap &kp DQT &kp E>;
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings =
+                <&macro_press &kp LALT>,
+                <&macro_tap &kp KP_N0 &kp KP_N2 &kp KP_N3 &kp KP_N9>,
+                <&macro_release &kp LALT>;
         };
-        // ë majuscule : DQT puis LS(E)
-        mup_etr: mup_etr {
+        // ï majuscule (Windows) : 0207
+        w_itr_up: w_itr_up {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <10>;
-            tap-ms = <10>;
-            bindings = <&macro_tap &kp DQT &kp LS(E)>;
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings =
+                <&macro_press &kp LALT>,
+                <&macro_tap &kp KP_N0 &kp KP_N2 &kp KP_N0 &kp KP_N7>,
+                <&macro_release &kp LALT>;
         };
-        etr: etr {
+        w_itr: w_itr {
             compatible = "zmk,behavior-mod-morph";
             #binding-cells = <0>;
-            bindings = <&mlo_etr>, <&mup_etr>;
+            bindings = <&w_itr_lo>, <&w_itr_up>;
             mods = <(MOD_LSFT|MOD_RSFT)>;
         };
-        // ï minuscule : DQT puis I
-        mlo_itr: mlo_itr {
+        // ô minuscule (Windows) : 0244
+        w_oci_lo: w_oci_lo {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <10>;
-            tap-ms = <10>;
-            bindings = <&macro_tap &kp DQT &kp I>;
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings =
+                <&macro_press &kp LALT>,
+                <&macro_tap &kp KP_N0 &kp KP_N2 &kp KP_N4 &kp KP_N4>,
+                <&macro_release &kp LALT>;
         };
-        // ï majuscule : DQT puis LS(I)
-        mup_itr: mup_itr {
+        // ô majuscule (Windows) : 0212
+        w_oci_up: w_oci_up {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <10>;
-            tap-ms = <10>;
-            bindings = <&macro_tap &kp DQT &kp LS(I)>;
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings =
+                <&macro_press &kp LALT>,
+                <&macro_tap &kp KP_N0 &kp KP_N2 &kp KP_N1 &kp KP_N2>,
+                <&macro_release &kp LALT>;
         };
-        itr: itr {
+        w_oci: w_oci {
             compatible = "zmk,behavior-mod-morph";
             #binding-cells = <0>;
-            bindings = <&mlo_itr>, <&mup_itr>;
+            bindings = <&w_oci_lo>, <&w_oci_up>;
             mods = <(MOD_LSFT|MOD_RSFT)>;
         };
-        // ü minuscule : DQT puis U
-        mlo_utr: mlo_utr {
+        // œ minuscule (Windows) : 0156
+        w_oe_lo: w_oe_lo {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <10>;
-            tap-ms = <10>;
-            bindings = <&macro_tap &kp DQT &kp U>;
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings =
+                <&macro_press &kp LALT>,
+                <&macro_tap &kp KP_N0 &kp KP_N1 &kp KP_N5 &kp KP_N6>,
+                <&macro_release &kp LALT>;
         };
-        // ü majuscule : DQT puis LS(U)
-        mup_utr: mup_utr {
+        // œ majuscule (Windows) : 0140
+        w_oe_up: w_oe_up {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <10>;
-            tap-ms = <10>;
-            bindings = <&macro_tap &kp DQT &kp LS(U)>;
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings =
+                <&macro_press &kp LALT>,
+                <&macro_tap &kp KP_N0 &kp KP_N1 &kp KP_N4 &kp KP_N0>,
+                <&macro_release &kp LALT>;
         };
-        utr: utr {
+        w_oe: w_oe {
             compatible = "zmk,behavior-mod-morph";
             #binding-cells = <0>;
-            bindings = <&mlo_utr>, <&mup_utr>;
+            bindings = <&w_oe_lo>, <&w_oe_up>;
             mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        // « (Windows) : 0171
+        w_laquo: w_laquo {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings =
+                <&macro_press &kp LALT>,
+                <&macro_tap &kp KP_N0 &kp KP_N1 &kp KP_N7 &kp KP_N1>,
+                <&macro_release &kp LALT>;
+        };
+        // » (Windows) : 0187
+        w_raquo: w_raquo {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings =
+                <&macro_press &kp LALT>,
+                <&macro_tap &kp KP_N0 &kp KP_N1 &kp KP_N8 &kp KP_N7>,
+                <&macro_release &kp LALT>;
+        };
+        // € (Windows) : 0128
+        w_euro: w_euro {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings =
+                <&macro_press &kp LALT>,
+                <&macro_tap &kp KP_N0 &kp KP_N1 &kp KP_N2 &kp KP_N8>,
+                <&macro_release &kp LALT>;
+        };
+        // — (Windows) : 0151
+        w_mdash: w_mdash {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings =
+                <&macro_press &kp LALT>,
+                <&macro_tap &kp KP_N0 &kp KP_N1 &kp KP_N5 &kp KP_N1>,
+                <&macro_release &kp LALT>;
+        };
+        // … (Windows) : 0133
+        w_ellip: w_ellip {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings =
+                <&macro_press &kp LALT>,
+                <&macro_tap &kp KP_N0 &kp KP_N1 &kp KP_N3 &kp KP_N3>,
+                <&macro_release &kp LALT>;
         };
 
-        // ─── Touches mortes neutralisees (touche puis SPACE) ──────────────────
-        // ' litteral : SQT puis SPACE
-        lit_apos: lit_apos {
+        // ─── Accents Linux : Ctrl+Shift+U, hexa, SPACE (layer ACC_LNX) ─────────
+        // é minuscule (Linux) : e9
+        l_eac_lo: l_eac_lo {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <10>;
-            tap-ms = <10>;
-            bindings = <&macro_tap &kp SQT &kp SPACE>;
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings =
+                <&macro_tap &kp LC(LS(U))>,
+                <&macro_tap &kp E &kp N9>,
+                <&macro_tap &kp SPACE>;
         };
-        // " litteral : DQT puis SPACE
-        lit_dqt: lit_dqt {
+        // é majuscule (Linux) : c9
+        l_eac_up: l_eac_up {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <10>;
-            tap-ms = <10>;
-            bindings = <&macro_tap &kp DQT &kp SPACE>;
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings =
+                <&macro_tap &kp LC(LS(U))>,
+                <&macro_tap &kp C &kp N9>,
+                <&macro_tap &kp SPACE>;
         };
-        // ^ litteral : CARET puis SPACE
-        lit_caret: lit_caret {
-            compatible = "zmk,behavior-macro";
-            #binding-cells = <0>;
-            wait-ms = <10>;
-            tap-ms = <10>;
-            bindings = <&macro_tap &kp CARET &kp SPACE>;
-        };
-        // ~ litteral : TILDE puis SPACE
-        lit_tilde: lit_tilde {
-            compatible = "zmk,behavior-macro";
-            #binding-cells = <0>;
-            wait-ms = <10>;
-            tap-ms = <10>;
-            bindings = <&macro_tap &kp TILDE &kp SPACE>;
-        };
-        // ` litteral : GRAVE puis SPACE
-        lit_grave: lit_grave {
-            compatible = "zmk,behavior-macro";
-            #binding-cells = <0>;
-            wait-ms = <10>;
-            tap-ms = <10>;
-            bindings = <&macro_tap &kp GRAVE &kp SPACE>;
-        };
-        // ' : sans Shift &lit_apos, avec Shift &lit_dqt
-        lit_sqt: lit_sqt {
+        l_eac: l_eac {
             compatible = "zmk,behavior-mod-morph";
             #binding-cells = <0>;
-            bindings = <&lit_apos>, <&lit_dqt>;
+            bindings = <&l_eac_lo>, <&l_eac_up>;
             mods = <(MOD_LSFT|MOD_RSFT)>;
         };
-        // ` : sans Shift &lit_grave, avec Shift &lit_tilde
-        lit_grv: lit_grv {
+        // è minuscule (Linux) : e8
+        l_egr_lo: l_egr_lo {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings =
+                <&macro_tap &kp LC(LS(U))>,
+                <&macro_tap &kp E &kp N8>,
+                <&macro_tap &kp SPACE>;
+        };
+        // è majuscule (Linux) : c8
+        l_egr_up: l_egr_up {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings =
+                <&macro_tap &kp LC(LS(U))>,
+                <&macro_tap &kp C &kp N8>,
+                <&macro_tap &kp SPACE>;
+        };
+        l_egr: l_egr {
             compatible = "zmk,behavior-mod-morph";
             #binding-cells = <0>;
-            bindings = <&lit_grave>, <&lit_tilde>;
+            bindings = <&l_egr_lo>, <&l_egr_up>;
             mods = <(MOD_LSFT|MOD_RSFT)>;
         };
-        // 6 : sans Shift &kp N6, avec Shift &lit_caret
-        lit_6: lit_6 {
+        // ê minuscule (Linux) : ea
+        l_eci_lo: l_eci_lo {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings =
+                <&macro_tap &kp LC(LS(U))>,
+                <&macro_tap &kp E &kp A>,
+                <&macro_tap &kp SPACE>;
+        };
+        // ê majuscule (Linux) : ca
+        l_eci_up: l_eci_up {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings =
+                <&macro_tap &kp LC(LS(U))>,
+                <&macro_tap &kp C &kp A>,
+                <&macro_tap &kp SPACE>;
+        };
+        l_eci: l_eci {
             compatible = "zmk,behavior-mod-morph";
             #binding-cells = <0>;
-            bindings = <&kp N6>, <&lit_caret>;
+            bindings = <&l_eci_lo>, <&l_eci_up>;
             mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        // ë minuscule (Linux) : eb
+        l_etr_lo: l_etr_lo {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings =
+                <&macro_tap &kp LC(LS(U))>,
+                <&macro_tap &kp E &kp B>,
+                <&macro_tap &kp SPACE>;
+        };
+        // ë majuscule (Linux) : cb
+        l_etr_up: l_etr_up {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings =
+                <&macro_tap &kp LC(LS(U))>,
+                <&macro_tap &kp C &kp B>,
+                <&macro_tap &kp SPACE>;
+        };
+        l_etr: l_etr {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&l_etr_lo>, <&l_etr_up>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        // à minuscule (Linux) : e0
+        l_agr_lo: l_agr_lo {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings =
+                <&macro_tap &kp LC(LS(U))>,
+                <&macro_tap &kp E &kp N0>,
+                <&macro_tap &kp SPACE>;
+        };
+        // à majuscule (Linux) : c0
+        l_agr_up: l_agr_up {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings =
+                <&macro_tap &kp LC(LS(U))>,
+                <&macro_tap &kp C &kp N0>,
+                <&macro_tap &kp SPACE>;
+        };
+        l_agr: l_agr {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&l_agr_lo>, <&l_agr_up>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        // â minuscule (Linux) : e2
+        l_aci_lo: l_aci_lo {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings =
+                <&macro_tap &kp LC(LS(U))>,
+                <&macro_tap &kp E &kp N2>,
+                <&macro_tap &kp SPACE>;
+        };
+        // â majuscule (Linux) : c2
+        l_aci_up: l_aci_up {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings =
+                <&macro_tap &kp LC(LS(U))>,
+                <&macro_tap &kp C &kp N2>,
+                <&macro_tap &kp SPACE>;
+        };
+        l_aci: l_aci {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&l_aci_lo>, <&l_aci_up>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        // ç minuscule (Linux) : e7
+        l_cce_lo: l_cce_lo {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings =
+                <&macro_tap &kp LC(LS(U))>,
+                <&macro_tap &kp E &kp N7>,
+                <&macro_tap &kp SPACE>;
+        };
+        // ç majuscule (Linux) : c7
+        l_cce_up: l_cce_up {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings =
+                <&macro_tap &kp LC(LS(U))>,
+                <&macro_tap &kp C &kp N7>,
+                <&macro_tap &kp SPACE>;
+        };
+        l_cce: l_cce {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&l_cce_lo>, <&l_cce_up>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        // ù minuscule (Linux) : f9
+        l_ugr_lo: l_ugr_lo {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings =
+                <&macro_tap &kp LC(LS(U))>,
+                <&macro_tap &kp F &kp N9>,
+                <&macro_tap &kp SPACE>;
+        };
+        // ù majuscule (Linux) : d9
+        l_ugr_up: l_ugr_up {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings =
+                <&macro_tap &kp LC(LS(U))>,
+                <&macro_tap &kp D &kp N9>,
+                <&macro_tap &kp SPACE>;
+        };
+        l_ugr: l_ugr {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&l_ugr_lo>, <&l_ugr_up>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        // û minuscule (Linux) : fb
+        l_uci_lo: l_uci_lo {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings =
+                <&macro_tap &kp LC(LS(U))>,
+                <&macro_tap &kp F &kp B>,
+                <&macro_tap &kp SPACE>;
+        };
+        // û majuscule (Linux) : db
+        l_uci_up: l_uci_up {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings =
+                <&macro_tap &kp LC(LS(U))>,
+                <&macro_tap &kp D &kp B>,
+                <&macro_tap &kp SPACE>;
+        };
+        l_uci: l_uci {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&l_uci_lo>, <&l_uci_up>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        // ü minuscule (Linux) : fc
+        l_utr_lo: l_utr_lo {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings =
+                <&macro_tap &kp LC(LS(U))>,
+                <&macro_tap &kp F &kp C>,
+                <&macro_tap &kp SPACE>;
+        };
+        // ü majuscule (Linux) : dc
+        l_utr_up: l_utr_up {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings =
+                <&macro_tap &kp LC(LS(U))>,
+                <&macro_tap &kp D &kp C>,
+                <&macro_tap &kp SPACE>;
+        };
+        l_utr: l_utr {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&l_utr_lo>, <&l_utr_up>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        // î minuscule (Linux) : ee
+        l_ici_lo: l_ici_lo {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings =
+                <&macro_tap &kp LC(LS(U))>,
+                <&macro_tap &kp E &kp E>,
+                <&macro_tap &kp SPACE>;
+        };
+        // î majuscule (Linux) : ce
+        l_ici_up: l_ici_up {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings =
+                <&macro_tap &kp LC(LS(U))>,
+                <&macro_tap &kp C &kp E>,
+                <&macro_tap &kp SPACE>;
+        };
+        l_ici: l_ici {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&l_ici_lo>, <&l_ici_up>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        // ï minuscule (Linux) : ef
+        l_itr_lo: l_itr_lo {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings =
+                <&macro_tap &kp LC(LS(U))>,
+                <&macro_tap &kp E &kp F>,
+                <&macro_tap &kp SPACE>;
+        };
+        // ï majuscule (Linux) : cf
+        l_itr_up: l_itr_up {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings =
+                <&macro_tap &kp LC(LS(U))>,
+                <&macro_tap &kp C &kp F>,
+                <&macro_tap &kp SPACE>;
+        };
+        l_itr: l_itr {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&l_itr_lo>, <&l_itr_up>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        // ô minuscule (Linux) : f4
+        l_oci_lo: l_oci_lo {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings =
+                <&macro_tap &kp LC(LS(U))>,
+                <&macro_tap &kp F &kp N4>,
+                <&macro_tap &kp SPACE>;
+        };
+        // ô majuscule (Linux) : d4
+        l_oci_up: l_oci_up {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings =
+                <&macro_tap &kp LC(LS(U))>,
+                <&macro_tap &kp D &kp N4>,
+                <&macro_tap &kp SPACE>;
+        };
+        l_oci: l_oci {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&l_oci_lo>, <&l_oci_up>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        // œ minuscule (Linux) : 153
+        l_oe_lo: l_oe_lo {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings =
+                <&macro_tap &kp LC(LS(U))>,
+                <&macro_tap &kp N1 &kp N5 &kp N3>,
+                <&macro_tap &kp SPACE>;
+        };
+        // œ majuscule (Linux) : 152
+        l_oe_up: l_oe_up {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings =
+                <&macro_tap &kp LC(LS(U))>,
+                <&macro_tap &kp N1 &kp N5 &kp N2>,
+                <&macro_tap &kp SPACE>;
+        };
+        l_oe: l_oe {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&l_oe_lo>, <&l_oe_up>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        // « (Linux) : ab
+        l_laquo: l_laquo {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings =
+                <&macro_tap &kp LC(LS(U))>,
+                <&macro_tap &kp A &kp B>,
+                <&macro_tap &kp SPACE>;
+        };
+        // » (Linux) : bb
+        l_raquo: l_raquo {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings =
+                <&macro_tap &kp LC(LS(U))>,
+                <&macro_tap &kp B &kp B>,
+                <&macro_tap &kp SPACE>;
+        };
+        // € (Linux) : 20ac
+        l_euro: l_euro {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings =
+                <&macro_tap &kp LC(LS(U))>,
+                <&macro_tap &kp N2 &kp N0 &kp A &kp C>,
+                <&macro_tap &kp SPACE>;
+        };
+        // — (Linux) : 2014
+        l_mdash: l_mdash {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings =
+                <&macro_tap &kp LC(LS(U))>,
+                <&macro_tap &kp N2 &kp N0 &kp N1 &kp N4>,
+                <&macro_tap &kp SPACE>;
+        };
+        // … (Linux) : 2026
+        l_ellip: l_ellip {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings =
+                <&macro_tap &kp LC(LS(U))>,
+                <&macro_tap &kp N2 &kp N0 &kp N2 &kp N6>,
+                <&macro_tap &kp SPACE>;
         };
 
         // ─── Operateurs de code ───────────────────────────────────────────────
@@ -548,10 +1121,10 @@
         base {
             display-name = "Base";
             bindings = <
-&kp ESC     &kp N1       &kp N2       &kp N3        &kp N4           &kp N5         &lit_6     &kp N7         &kp N8        &kp N9       &kp N0          &kp EQUAL
+&kp ESC     &kp N1       &kp N2       &kp N3        &kp N4           &kp N5         &kp N6     &kp N7         &kp N8        &kp N9       &kp N0          &kp EQUAL
 &kp TAB     &kp Q        &kp W        &kp E         &kp R            &kp T          &kp Y      &kp U          &kp I         &kp O        &kp P           &kp MINUS
-&kp LSHIFT  &hml LGUI A  &hml LALT S  &hml LCTRL D  &hml LSHIFT F    &kp G          &kp H      &hmr RSHIFT J  &hmr RCTRL K  &hmr LALT L  &hmr RGUI SEMI  &lit_sqt
-&lit_grv    &kp Z        &kp X        &kp C         &kp V            &kp B          &kp N      &kp M          &kp COMMA     &kp DOT      &kp SLASH       &kp BSLH
+&kp LSHIFT  &hml LGUI A  &hml LALT S  &hml LCTRL D  &hml LSHIFT F    &kp G          &kp H      &hmr RSHIFT J  &hmr RCTRL K  &hmr LALT L  &hmr RGUI SEMI  &kp SQT
+&kp GRAVE   &kp Z        &kp X        &kp C         &kp V            &kp B          &kp N      &kp M          &kp COMMA     &kp DOT      &kp SLASH       &kp BSLH
                                       &kp SPACE     &navdev NAV DEV  &tog SOURIS    &kp ENTER  &mo ACC
                                                     &kp BSPC         &kp LCTRL      &mo SYM
             >;
@@ -586,28 +1159,28 @@
         };
 
         // ══════════════════════════════════════════════════════════════════════
-        // Layer 2 ACC - accents US International ; Shift au pouce (54) pour les majuscules
+        // Layer 2 ACC - accents Windows (codes Alt, Verr Num actif) ; Shift au pouce (54) pour les majuscules
         // ══════════════════════════════════════════════════════════════════════
         // +-------+-------+-------+-------+-------+-------+   +-------+-------+-------+-------+-------+-------+
         // |       |       |       |       |       |       |   |       |       |       |       |       |       |
         // +-------+-------+-------+-------+-------+-------+   +-------+-------+-------+-------+-------+-------+
-        // |       |   ë   |   ê   |   é   |   è   |       |   |       |   ù   |   î   |   ô   |   œ   |  xxx  |
+        // |       |   ë   |   ê   |   é   |   è   |       |   |       |   ù   |   î   |   ô   |   œ   |   —   |
         // +-------+-------+-------+-------+-------+-------+   +-------+-------+-------+-------+-------+-------+
         // |       |   à   |   â   |   «   |   »   |       |   |       |   û   |   ï   |   ü   |       |       |
         // +-------+-------+-------+-------+-------+-------+   +-------+-------+-------+-------+-------+-------+
-        // |       |       |       |   ç   |   €   |       |   |       |       |       |  xxx  |       |       |
+        // |       |       |       |   ç   |   €   |       |   |       |       |       |   …   |       |       |
         // +-------+-------+-------+-------+-------+-------+   +-------+-------+-------+-------+-------+-------+
         //                         |       |       |       |   |       |       |
         //                                 |       | SHIFT |   |       |
         acc {
             display-name = "Accents";
             bindings = <
-&trans  &trans  &trans  &trans        &trans        &trans        &trans  &trans  &trans  &trans  &trans  &trans
-&trans  &etr    &eci    &eac          &egr          &trans        &trans  &ugr    &ici    &oci    &oe     &none
-&trans  &agr    &aci    &kp RA(LBKT)  &kp RA(RBKT)  &trans        &trans  &uci    &itr    &utr    &trans  &trans
-&trans  &trans  &trans  &cce          &kp RA(N5)    &trans        &trans  &trans  &trans  &none   &trans  &trans
-                        &trans        &trans        &trans        &trans  &trans
-                                      &trans        &kp LSHIFT    &trans
+&trans  &trans  &trans  &trans    &trans    &trans        &trans  &trans  &trans  &trans    &trans  &trans
+&trans  &w_etr  &w_eci  &w_eac    &w_egr    &trans        &trans  &w_ugr  &w_ici  &w_oci    &w_oe   &w_mdash
+&trans  &w_agr  &w_aci  &w_laquo  &w_raquo  &trans        &trans  &w_uci  &w_itr  &w_utr    &trans  &trans
+&trans  &trans  &trans  &w_cce    &w_euro   &trans        &trans  &trans  &trans  &w_ellip  &trans  &trans
+                        &trans    &trans    &trans        &trans  &trans
+                                  &trans    &kp LSHIFT    &trans
             >;
             sensor-bindings = <&scroll_vertical_encoder>, <&scroll_horizontal_encoder>;
         };
@@ -629,12 +1202,12 @@
         sym {
             display-name = "Sym";
             bindings = <
-&trans  &trans         &trans    &trans      &trans    &trans       &trans      &trans     &trans    &trans     &trans            &trans
-&trans  &kp EXCL       &kp AT    &kp HASH    &kp DLLR  &kp PRCNT    &lit_caret  &kp AMPS   &kp STAR  &kp QMARK  &kp SLASH         &kp SEMI
-&trans  &kp LESS_THAN  &kp LBRC  &kp LBKT    &kp LPAR  &kp EQUAL    &kp MINUS   &kp RPAR   &kp RBKT  &kp RBRC   &kp GREATER_THAN  &lit_dqt
-&trans  &lit_tilde     &kp PIPE  &lit_grave  &kp PLUS  &kp COLON    &trans      &op_arrow  &op_neq   &op_and    &op_or            &trans
-                                 &trans      &trans    &trans       &trans      &trans
-                                             &trans    &trans       &trans
+&trans  &trans         &trans    &trans     &trans    &trans       &trans     &trans     &trans    &trans     &trans            &trans
+&trans  &kp EXCL       &kp AT    &kp HASH   &kp DLLR  &kp PRCNT    &kp CARET  &kp AMPS   &kp STAR  &kp QMARK  &kp SLASH         &kp SEMI
+&trans  &kp LESS_THAN  &kp LBRC  &kp LBKT   &kp LPAR  &kp EQUAL    &kp MINUS  &kp RPAR   &kp RBKT  &kp RBRC   &kp GREATER_THAN  &kp DQT
+&trans  &kp TILDE      &kp PIPE  &kp GRAVE  &kp PLUS  &kp COLON    &trans     &op_arrow  &op_neq   &op_and    &op_or            &trans
+                                 &trans     &trans    &trans       &trans     &trans
+                                            &trans    &trans       &trans
             >;
             sensor-bindings = <&scroll_vertical_encoder>, <&scroll_horizontal_encoder>;
         };
@@ -699,11 +1272,11 @@
         // +-------+-------+-------+-------+-------+-------+   +-------+-------+-------+-------+-------+-------+
         // | BOOT  |  xxx  |  xxx  |  xxx  |  xxx  |  xxx  |   |  xxx  |  xxx  |  xxx  |  xxx  |  xxx  | BOOT  |
         // +-------+-------+-------+-------+-------+-------+   +-------+-------+-------+-------+-------+-------+
-        // |  xxx  |  BT0  |  BT1  |  BT2  | BTCLR |OUTTOG |   |  xxx  |  xxx  |  xxx  |  xxx  |  xxx  |  xxx  |
+        // | tLNX  |  BT0  |  BT1  |  BT2  | BTCLR |OUTTOG |   |  xxx  |  xxx  |  xxx  |  xxx  |  xxx  |  xxx  |
         // +-------+-------+-------+-------+-------+-------+   +-------+-------+-------+-------+-------+-------+
         // | RESET | PREV  | PLAY  | NEXT  | MUTE  |  xxx  |   |  xxx  | VOL-  | VOL+  |  xxx  |  xxx  | RESET |
         // +-------+-------+-------+-------+-------+-------+   +-------+-------+-------+-------+-------+-------+
-        // |  xxx  | CAPS  |  xxx  |  xxx  |  xxx  |  xxx  |   |  xxx  |  xxx  |  xxx  |  xxx  |  xxx  |  xxx  |
+        // |  xxx  | CAPS  | NUMLK |  xxx  |  xxx  |  xxx  |   |  xxx  |  xxx  |  xxx  |  xxx  |  xxx  |  xxx  |
         // +-------+-------+-------+-------+-------+-------+   +-------+-------+-------+-------+-------+-------+
         //                         |       |       |       |   |       |       |
         //                                 |       |       |   |       |
@@ -711,9 +1284,9 @@
             display-name = "Reglages";
             bindings = <
 &bootloader  &none         &none         &none         &none       &none           &none   &none         &none         &none  &none  &bootloader
-&none        &bt BT_SEL 0  &bt BT_SEL 1  &bt BT_SEL 2  &bt BT_CLR  &out OUT_TOG    &none   &none         &none         &none  &none  &none
+&tog LNX     &bt BT_SEL 0  &bt BT_SEL 1  &bt BT_SEL 2  &bt BT_CLR  &out OUT_TOG    &none   &none         &none         &none  &none  &none
 &sys_reset   &kp C_PREV    &kp C_PP      &kp C_NEXT    &kp C_MUTE  &none           &none   &kp C_VOL_DN  &kp C_VOL_UP  &none  &none  &sys_reset
-&none        &kp CAPS      &none         &none         &none       &none           &none   &none         &none         &none  &none  &none
+&none        &kp CAPS      &kp KP_NUM    &none         &none       &none           &none   &none         &none         &none  &none  &none
                                          &trans        &trans      &trans          &trans  &trans
                                                        &trans      &trans          &trans
             >;
@@ -770,6 +1343,60 @@
 &trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans  &trans  &trans
                         &trans  &trans  &trans    &trans  &trans
                                 &trans  &trans    &trans
+            >;
+            sensor-bindings = <&scroll_vertical_encoder>, <&scroll_horizontal_encoder>;
+        };
+
+        // ══════════════════════════════════════════════════════════════════════
+        // Layer 9 LNX - mode Linux (toggle depuis RGL) ; pouce 52 = ACC_LNX
+        // ══════════════════════════════════════════════════════════════════════
+        // +-------+-------+-------+-------+-------+-------+   +-------+-------+-------+-------+-------+-------+
+        // |       |       |       |       |       |       |   |       |       |       |       |       |       |
+        // +-------+-------+-------+-------+-------+-------+   +-------+-------+-------+-------+-------+-------+
+        // |       |       |       |       |       |       |   |       |       |       |       |       |       |
+        // +-------+-------+-------+-------+-------+-------+   +-------+-------+-------+-------+-------+-------+
+        // |       |       |       |       |       |       |   |       |       |       |       |       |       |
+        // +-------+-------+-------+-------+-------+-------+   +-------+-------+-------+-------+-------+-------+
+        // |       |       |       |       |       |       |   |       |       |       |       |       |       |
+        // +-------+-------+-------+-------+-------+-------+   +-------+-------+-------+-------+-------+-------+
+        //                         |       |       |       |   |       |ACC_LNX|
+        //                                 |       |       |   |       |
+        lnx {
+            display-name = "Linux";
+            bindings = <
+&trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans       &trans  &trans  &trans  &trans
+&trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans       &trans  &trans  &trans  &trans
+&trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans       &trans  &trans  &trans  &trans
+&trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans       &trans  &trans  &trans  &trans
+                        &trans  &trans  &trans    &trans  &mo ACC_LNX
+                                &trans  &trans    &trans
+            >;
+            sensor-bindings = <&scroll_vertical_encoder>, <&scroll_horizontal_encoder>;
+        };
+
+        // ══════════════════════════════════════════════════════════════════════
+        // Layer 10 ACC_LNX - accents Linux (Ctrl+Shift+U + hexa) ; Shift au pouce (54) pour les majuscules
+        // ══════════════════════════════════════════════════════════════════════
+        // +-------+-------+-------+-------+-------+-------+   +-------+-------+-------+-------+-------+-------+
+        // |       |       |       |       |       |       |   |       |       |       |       |       |       |
+        // +-------+-------+-------+-------+-------+-------+   +-------+-------+-------+-------+-------+-------+
+        // |       |   ë   |   ê   |   é   |   è   |       |   |       |   ù   |   î   |   ô   |   œ   |   —   |
+        // +-------+-------+-------+-------+-------+-------+   +-------+-------+-------+-------+-------+-------+
+        // |       |   à   |   â   |   «   |   »   |       |   |       |   û   |   ï   |   ü   |       |       |
+        // +-------+-------+-------+-------+-------+-------+   +-------+-------+-------+-------+-------+-------+
+        // |       |       |       |   ç   |   €   |       |   |       |       |       |   …   |       |       |
+        // +-------+-------+-------+-------+-------+-------+   +-------+-------+-------+-------+-------+-------+
+        //                         |       |       |       |   |       |       |
+        //                                 |       | SHIFT |   |       |
+        acc_lnx {
+            display-name = "Accents Linux";
+            bindings = <
+&trans  &trans  &trans  &trans    &trans    &trans        &trans  &trans  &trans  &trans    &trans  &trans
+&trans  &l_etr  &l_eci  &l_eac    &l_egr    &trans        &trans  &l_ugr  &l_ici  &l_oci    &l_oe   &l_mdash
+&trans  &l_agr  &l_aci  &l_laquo  &l_raquo  &trans        &trans  &l_uci  &l_itr  &l_utr    &trans  &trans
+&trans  &trans  &trans  &l_cce    &l_euro   &trans        &trans  &trans  &trans  &l_ellip  &trans  &trans
+                        &trans    &trans    &trans        &trans  &trans
+                                  &trans    &kp LSHIFT    &trans
             >;
             sensor-bindings = <&scroll_vertical_encoder>, <&scroll_horizontal_encoder>;
         };
