@@ -22,24 +22,30 @@ RIGHT = [*range(6, 12), *range(18, 24), *range(30, 36), *range(42, 48), 51, 52, 
 THUMBS = list(range(48, 56))
 assert sorted(LEFT + RIGHT) == list(range(56))
 
-# ── accents : name, dead key, letter, label ────────────────────────────────
-ACCENTS = [
-    ("eac", "SQT", "E", "é"), ("egr", "GRAVE", "E", "è"), ("eci", "CARET", "E", "ê"),
-    ("etr", "DQT", "E", "ë"), ("agr", "GRAVE", "A", "à"), ("aci", "CARET", "A", "â"),
-    ("cce", "COMMA", "C", "ç"), ("ugr", "GRAVE", "U", "ù"), ("uci", "CARET", "U", "û"),
-    ("utr", "DQT", "U", "ü"), ("ici", "CARET", "I", "î"), ("itr", "DQT", "I", "ï"),
-    ("oci", "CARET", "O", "ô"),
+# ── accents : disposition système US International ─────────────────────────
+# Directs (AltGr + touche) : name, touche, label -> mod-morph entre deux &kp
+ACC_DIRECT = [("eac", "RA(E)", "é"), ("cce", "RA(COMMA)", "ç"), ("oe", "RA(K)", "œ")]
+# Séquences (touche morte puis lettre) : name, dead key, letter, label
+ACC_SEQ = [
+    ("egr", "GRAVE", "E", "è"), ("agr", "GRAVE", "A", "à"), ("ugr", "GRAVE", "U", "ù"),
+    ("eci", "CARET", "E", "ê"), ("aci", "CARET", "A", "â"), ("ici", "CARET", "I", "î"),
+    ("oci", "CARET", "O", "ô"), ("uci", "CARET", "U", "û"),
+    ("etr", "DQT", "E", "ë"), ("itr", "DQT", "I", "ï"), ("utr", "DQT", "U", "ü"),
 ]
-# (name, lower seq, upper seq, label)
-ACC_MORPH = [(n, [d, l], [d, f"LS({l})"], lab) for n, d, l, lab in ACCENTS]
-ACC_MORPH.append(("oe", ["O", "E"], ["LS(O)", "LS(E)"], "œ"))
-# Macros simples (sans majuscule) : name, seq, label
-ACC_SINGLE = [
-    ("laquo", ["LESS_THAN", "LESS_THAN"], "«"),
-    ("raquo", ["GREATER_THAN", "GREATER_THAN"], "»"),
-    ("euro", ["EQUAL", "E"], "€"),
-    ("mdash", ["MINUS", "MINUS", "MINUS"], "—"),
-    ("ellip", ["DOT", "DOT", "DOT"], "…"),
+# Sans majuscule (&kp simple) : binding, label
+ACC_SINGLE = [("&kp RA(LBKT)", "«"), ("&kp RA(RBKT)", "»"), ("&kp RA(N5)", "€")]
+
+# ── touches mortes neutralisées : la touche puis SPACE ─────────────────────
+# Macros simples : name, touche, label
+LIT_MACROS = [
+    ("lit_apos", "SQT", "'"), ("lit_dqt", "DQT", "\""), ("lit_caret", "CARET", "^"),
+    ("lit_tilde", "TILDE", "~"), ("lit_grave", "GRAVE", "`"),
+]
+# Mod-morphs Shift : name, sans Shift, avec Shift, label
+LIT_MORPHS = [
+    ("lit_sqt", "&lit_apos", "&lit_dqt", "'"),
+    ("lit_grv", "&lit_grave", "&lit_tilde", "`"),
+    ("lit_6", "&kp N6", "&lit_caret", "6"),
 ]
 CODE = [
     ("op_arrow", ["EQUAL", "GREATER_THAN"], "=>"),
@@ -49,27 +55,31 @@ CODE = [
 ]
 
 LABELS = {}
-for n, _, _, lab in ACC_MORPH: LABELS["&" + n] = lab
-for n, _, lab in ACC_SINGLE + CODE: LABELS["&" + n] = lab
+for n, _, lab in ACC_DIRECT: LABELS["&" + n] = lab
+for n, _, _, lab in ACC_SEQ: LABELS["&" + n] = lab
+for b, lab in ACC_SINGLE: LABELS[b] = lab
+for n, _, lab in CODE: LABELS["&" + n] = lab
+for n, _, _, lab in LIT_MORPHS: LABELS["&" + n] = lab
+for n, _, lab in LIT_MACROS: LABELS["&" + n] = lab
 
-def macro(name, seq, compose, comment):
+def macro(name, seq, comment):
     keys = " ".join("&kp " + k for k in seq)
-    pre = "&kp RALT " if compose else ""
     return f"""        // {comment}
         {name}: {name} {{
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
             wait-ms = <10>;
             tap-ms = <10>;
-            bindings = <&macro_tap {pre}{keys}>;
+            bindings = <&macro_tap {keys}>;
         }};
 """
 
-def morph(name, lab):
-    return f"""        {name}: {name} {{
+def morph(name, lo, up, comment=None):
+    head = f"        // {comment}\n" if comment else ""
+    return head + f"""        {name}: {name} {{
             compatible = "zmk,behavior-mod-morph";
             #binding-cells = <0>;
-            bindings = <&mlo_{name}>, <&mup_{name}>;
+            bindings = <{lo}>, <{up}>;
             mods = <(MOD_LSFT|MOD_RSFT)>;
         }};
 """
@@ -92,11 +102,11 @@ def mk(name, disp, doc, r0, r1, r2, r3, th):
 
 L = []
 L.append(mk("base", "Base", "0 BASE - QWERTY + home row mods (A/S/D/F = GUI/ALT/CTRL/SHIFT, J/K/L/; = SHIFT/CTRL/ALT/GUI)",
-    kp("ESC", "N1", "N2", "N3", "N4", "N5", "N6", "N7", "N8", "N9", "N0", "EQUAL"),
+    kp("ESC", "N1", "N2", "N3", "N4", "N5") + ["&lit_6"] + kp("N7", "N8", "N9", "N0", "EQUAL"),
     kp("TAB", "Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P", "MINUS"),
     ["&kp LSHIFT", "&hml LGUI A", "&hml LALT S", "&hml LCTRL D", "&hml LSHIFT F", "&kp G",
-     "&kp H", "&hmr RSHIFT J", "&hmr RCTRL K", "&hmr LALT L", "&hmr RGUI SEMI", "&kp SQT"],
-    kp("GRAVE", "Z", "X", "C", "V", "B", "N", "M", "COMMA", "DOT", "SLASH", "BSLH"),
+     "&kp H", "&hmr RSHIFT J", "&hmr RCTRL K", "&hmr LALT L", "&hmr RGUI SEMI", "&lit_sqt"],
+    ["&lit_grv"] + kp("Z", "X", "C", "V", "B", "N", "M", "COMMA", "DOT", "SLASH", "BSLH"),
     ["&kp SPACE", "&navdev NAV DEV", "&tog SOURIS", "&kp ENTER", "&mo ACC",
      "&kp BSPC", "&kp LCTRL", "&mo SYM"]))
 
@@ -107,18 +117,18 @@ L.append(mk("souris", "Souris", "1 SOURIS - toggle ; main droite transparente",
     [T, "&kp LC(Z)", "&kp LC(X)", "&kp LC(C)", "&kp LC(V)", "&kp LC(Y)"] + [T] * 6,
     ["&mkp LCLK", "&mo SCROLL", "&tog SOURIS", T, T, "&mo SNIP", "&mkp RCLK", T]))
 
-L.append(mk("acc", "Accents", "2 ACC - accents via Compose (Right Alt) ; Shift au pouce (54) pour les majuscules",
+L.append(mk("acc", "Accents", "2 ACC - accents US International ; Shift au pouce (54) pour les majuscules",
     [T] * 12,
-    [T, "&etr", "&eci", "&eac", "&egr", T, T, "&ugr", "&ici", "&oci", "&oe", "&mdash"],
-    [T, "&agr", "&aci", "&laquo", "&raquo", T, T, "&uci", "&itr", "&utr", T, T],
-    [T, T, T, "&cce", "&euro", T, T, T, T, "&ellip", T, T],
+    [T, "&etr", "&eci", "&eac", "&egr", T, T, "&ugr", "&ici", "&oci", "&oe", N],
+    [T, "&agr", "&aci", "&kp RA(LBKT)", "&kp RA(RBKT)", T, T, "&uci", "&itr", "&utr", T, T],
+    [T, T, T, "&cce", "&kp RA(N5)", T, T, T, T, N, T, T],
     [T, T, T, T, T, T, "&kp LSHIFT", T]))
 
 L.append(mk("sym", "Sym", "3 SYM - ouvrants a gauche, fermants a droite (miroir)",
     [T] * 12,
-    [T] + kp("EXCL", "AT", "HASH", "DLLR", "PRCNT", "CARET", "AMPS", "STAR", "QMARK", "SLASH", "SEMI"),
-    [T] + kp("LESS_THAN", "LBRC", "LBKT", "LPAR", "EQUAL", "MINUS", "RPAR", "RBKT", "RBRC", "GREATER_THAN", "DQT"),
-    [T] + kp("TILDE", "PIPE", "GRAVE", "PLUS", "COLON") + [T, "&op_arrow", "&op_neq", "&op_and", "&op_or", T],
+    [T] + kp("EXCL", "AT", "HASH", "DLLR", "PRCNT") + ["&lit_caret"] + kp("AMPS", "STAR", "QMARK", "SLASH", "SEMI"),
+    [T] + kp("LESS_THAN", "LBRC", "LBKT", "LPAR", "EQUAL", "MINUS", "RPAR", "RBKT", "RBRC", "GREATER_THAN") + ["&lit_dqt"],
+    [T, "&lit_tilde", "&kp PIPE", "&lit_grave", "&kp PLUS", "&kp COLON", T, "&op_arrow", "&op_neq", "&op_and", "&op_or", T],
     [T] * 8))
 
 L.append(mk("nav", "Nav", "4 NAV - maintien du pouce 49",
@@ -222,12 +232,15 @@ def bindings_block(l):
 
 # ── assemble ───────────────────────────────────────────────────────────────
 behav = []
-for n, lo, up, lab in ACC_MORPH:
-    behav.append(macro(f"mlo_{n}", lo, True, f"{lab} minuscule : Compose {' '.join(lo)}"))
-    behav.append(macro(f"mup_{n}", up, True, f"{lab} majuscule : Compose {' '.join(up)}"))
-    behav.append(morph(n, lab))
-behav_single = [macro(n, s, True, f"{lab} : Compose {' '.join(s)}") for n, s, lab in ACC_SINGLE]
-behav_code = [macro(n, s, False, f"{lab}") for n, s, lab in CODE]
+for n, k, lab in ACC_DIRECT:
+    behav.append(morph(n, f"&kp {k}", f"&kp LS({k})", f"{lab} : {k} (majuscule : LS({k}))"))
+for n, d, l, lab in ACC_SEQ:
+    behav.append(macro(f"mlo_{n}", [d, l], f"{lab} minuscule : {d} puis {l}"))
+    behav.append(macro(f"mup_{n}", [d, f"LS({l})"], f"{lab} majuscule : {d} puis LS({l})"))
+    behav.append(morph(n, f"&mlo_{n}", f"&mup_{n}"))
+behav_lit = [macro(n, [k, "SPACE"], f"{lab} litteral : {k} puis SPACE") for n, k, lab in LIT_MACROS]
+behav_lit += [morph(n, lo, up, f"{lab} : sans Shift {lo}, avec Shift {up}") for n, lo, up, lab in LIT_MORPHS]
+behav_code = [macro(n, s, f"{lab}") for n, s, lab in CODE]
 
 layers_txt = []
 for i, l in enumerate(L):
@@ -256,7 +269,9 @@ src = f"""// ══════════════════════�
 //              48 49 50 = pouces gauche haut (ext -> int) | 51 52 = droite haut (int -> ext)
 //              53 54    = pouces gauche bas  (ext -> int) | 55    = droite bas
 //
-//  Accents : touche Compose = Right Alt (WinCompose sous Windows, XCompose sous Linux).
+//  Disposition système requise : US International (Windows : États-Unis - International ;
+//  Linux : English (US, intl., with dead keys)).
+//  Les touches mortes ' " ` ~ ^ de BASE et SYM sont neutralisées (touche puis SPACE).
 // ═══════════════════════════════════════════════════════════════════════════════
 
 #include <behaviors.dtsi>
@@ -375,15 +390,15 @@ src = f"""// ══════════════════════�
         navdev: navdev {{
             compatible = "zmk,behavior-hold-tap";
             #binding-cells = <2>;
-            flavor = "balanced";
+            flavor = "hold-preferred";
             tapping-term-ms = <200>;
             bindings = <&mo>, <&sl>;
         }};
 
-        // ─── Accents (minuscule / majuscule / mod-morph Shift) ────────────────
+        // ─── Accents US International (mod-morph Shift : minuscule / majuscule)
 {''.join(behav)}
-        // ─── Accents sans majuscule ───────────────────────────────────────────
-{''.join(behav_single)}
+        // ─── Touches mortes neutralisees (touche puis SPACE) ──────────────────
+{''.join(behav_lit)}
         // ─── Operateurs de code ───────────────────────────────────────────────
 {''.join(behav_code)}
         // ─── Souris ───────────────────────────────────────────────────────────
