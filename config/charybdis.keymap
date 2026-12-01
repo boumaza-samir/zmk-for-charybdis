@@ -1,3 +1,18 @@
+// ═══════════════════════════════════════════════════════════════════════════════
+//  Charybdis 4x6 sans fil - nice!nano v2, trackball PMW3610 a droite (central)
+//  ZMK v0.3
+//
+//  Layers : 0 BASE  1 SOURIS  2 ACC  3 SYM  4 NAV  5 DEV  6 RGL  7 SCROLL  8 SNIP
+//  SCROLL (7) et SNIP (8) doivent correspondre a scroll-layers / snipe-layers
+//  dans charybdis_right.overlay.
+//
+//  Positions : 0-47 = 4 rangees x 12 colonnes (6 gauche | 6 droite)
+//              48 49 50 = pouces gauche haut (ext -> int) | 51 52 = droite haut (int -> ext)
+//              53 54    = pouces gauche bas  (ext -> int) | 55    = droite bas
+//
+//  Accents : touche Compose = Right Alt (WinCompose sous Windows, XCompose sous Linux).
+// ═══════════════════════════════════════════════════════════════════════════════
+
 #include <behaviors.dtsi>
 #include <dt-bindings/zmk/bt.h>
 #include <dt-bindings/zmk/keys.h>
@@ -11,6 +26,16 @@
 #define ZMK_POINTING_DEFAULT_MOVE_VAL 1000 // 600
 #define ZMK_POINTING_DEFAULT_SCRL_VAL 12   // 10
 
+// ─── Indices des layers ───────────────────────────────────────────────────────
+#define BASE   0
+#define SOURIS 1
+#define ACC    2
+#define SYM    3
+#define NAV    4
+#define DEV    5
+#define RGL    6
+#define SCROLL 7
+#define SNIP   8
 
 &lt {
     tapping-term-ms = <200>;
@@ -18,13 +43,14 @@
     quick-tap-ms = <150>;
 };
 
+// ─── Trackball / souris ───────────────────────────────────────────────────────
 &mmv_input_listener { input-processors = <&zip_xy_scaler 2 1>; };
 
 &msc_input_listener { input-processors = <&zip_scroll_scaler 2 1>; };
 
 &msc {
     acceleration-exponent = <0>;      // 0
-    time-to-max-speed-ms = <100>;       // 300
+    time-to-max-speed-ms = <100>;     // 300
     delay-ms = <0>;                   // 0
 };
 
@@ -34,8 +60,14 @@
     trigger-period-ms = <16>;
 };
 
+// ─── Sticky layer (DEV) : une seule touche, puis retour automatique ──────────
+&sl {
+    release-after-ms = <1500>;
+    quick-release;
+};
+
 / {
-  // 上下滚动编码器行为
+    // ─── Encodeurs ────────────────────────────────────────────────────────────
     scroll_vertical_encoder: scroll_vertical_encoder {
         compatible = "zmk,behavior-sensor-rotate";
         #sensor-binding-cells = <0>;
@@ -43,7 +75,6 @@
         tap-ms = <100>;
     };
 
-    // 左右滚动编码器行为
     scroll_horizontal_encoder: scroll_horizontal_encoder {
         compatible = "zmk,behavior-sensor-rotate";
         #sensor-binding-cells = <0>;
@@ -51,94 +82,718 @@
         tap-ms = <100>;
     };
 
-behaviors {       
+    // ─── Layer conditionnelle : NAV + SYM = RGL ───────────────────────────────
+    conditional_layers {
+        compatible = "zmk,conditional-layers";
+        nav_sym_rgl {
+            if-layers = <NAV SYM>;
+            then-layer = <RGL>;
+        };
     };
 
-   
-   keymap {
+    behaviors {
+        // ─── Home row mods ────────────────────────────────────────────────────
+        // hml : mods main GAUCHE -> hold uniquement si touche DROITE ou pouce
+        hml: hml {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            flavor = "balanced";
+            tapping-term-ms = <280>;
+            quick-tap-ms = <175>;
+            require-prior-idle-ms = <150>;
+            bindings = <&kp>, <&kp>;
+            hold-trigger-key-positions = <
+                6  7  8  9  10 11
+                18 19 20 21 22 23
+                30 31 32 33 34 35
+                42 43 44 45 46 47
+                48 49 50 51 52 53 54 55
+            >;
+            hold-trigger-on-release;
+        };
+
+        // hmr : mods main DROITE -> hold uniquement si touche GAUCHE ou pouce
+        hmr: hmr {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            flavor = "balanced";
+            tapping-term-ms = <280>;
+            quick-tap-ms = <175>;
+            require-prior-idle-ms = <150>;
+            bindings = <&kp>, <&kp>;
+            hold-trigger-key-positions = <
+                0  1  2  3  4  5
+                12 13 14 15 16 17
+                24 25 26 27 28 29
+                36 37 38 39 40 41
+                48 49 50 51 52 53 54 55
+            >;
+            hold-trigger-on-release;
+        };
+
+        // ─── navdev : maintenu = &mo NAV, appui court = &sl DEV ───────────────
+        navdev: navdev {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            flavor = "balanced";
+            tapping-term-ms = <200>;
+            bindings = <&mo>, <&sl>;
+        };
+
+        // ─── Accents (minuscule / majuscule / mod-morph Shift) ────────────────
+        // é minuscule : Compose SQT E
+        mlo_eac: mlo_eac {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_tap &kp RALT &kp SQT &kp E>;
+        };
+        // é majuscule : Compose SQT LS(E)
+        mup_eac: mup_eac {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_tap &kp RALT &kp SQT &kp LS(E)>;
+        };
+        eac: eac {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&mlo_eac>, <&mup_eac>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        // è minuscule : Compose GRAVE E
+        mlo_egr: mlo_egr {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_tap &kp RALT &kp GRAVE &kp E>;
+        };
+        // è majuscule : Compose GRAVE LS(E)
+        mup_egr: mup_egr {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_tap &kp RALT &kp GRAVE &kp LS(E)>;
+        };
+        egr: egr {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&mlo_egr>, <&mup_egr>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        // ê minuscule : Compose CARET E
+        mlo_eci: mlo_eci {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_tap &kp RALT &kp CARET &kp E>;
+        };
+        // ê majuscule : Compose CARET LS(E)
+        mup_eci: mup_eci {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_tap &kp RALT &kp CARET &kp LS(E)>;
+        };
+        eci: eci {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&mlo_eci>, <&mup_eci>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        // ë minuscule : Compose DQT E
+        mlo_etr: mlo_etr {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_tap &kp RALT &kp DQT &kp E>;
+        };
+        // ë majuscule : Compose DQT LS(E)
+        mup_etr: mup_etr {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_tap &kp RALT &kp DQT &kp LS(E)>;
+        };
+        etr: etr {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&mlo_etr>, <&mup_etr>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        // à minuscule : Compose GRAVE A
+        mlo_agr: mlo_agr {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_tap &kp RALT &kp GRAVE &kp A>;
+        };
+        // à majuscule : Compose GRAVE LS(A)
+        mup_agr: mup_agr {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_tap &kp RALT &kp GRAVE &kp LS(A)>;
+        };
+        agr: agr {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&mlo_agr>, <&mup_agr>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        // â minuscule : Compose CARET A
+        mlo_aci: mlo_aci {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_tap &kp RALT &kp CARET &kp A>;
+        };
+        // â majuscule : Compose CARET LS(A)
+        mup_aci: mup_aci {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_tap &kp RALT &kp CARET &kp LS(A)>;
+        };
+        aci: aci {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&mlo_aci>, <&mup_aci>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        // ç minuscule : Compose COMMA C
+        mlo_cce: mlo_cce {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_tap &kp RALT &kp COMMA &kp C>;
+        };
+        // ç majuscule : Compose COMMA LS(C)
+        mup_cce: mup_cce {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_tap &kp RALT &kp COMMA &kp LS(C)>;
+        };
+        cce: cce {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&mlo_cce>, <&mup_cce>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        // ù minuscule : Compose GRAVE U
+        mlo_ugr: mlo_ugr {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_tap &kp RALT &kp GRAVE &kp U>;
+        };
+        // ù majuscule : Compose GRAVE LS(U)
+        mup_ugr: mup_ugr {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_tap &kp RALT &kp GRAVE &kp LS(U)>;
+        };
+        ugr: ugr {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&mlo_ugr>, <&mup_ugr>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        // û minuscule : Compose CARET U
+        mlo_uci: mlo_uci {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_tap &kp RALT &kp CARET &kp U>;
+        };
+        // û majuscule : Compose CARET LS(U)
+        mup_uci: mup_uci {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_tap &kp RALT &kp CARET &kp LS(U)>;
+        };
+        uci: uci {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&mlo_uci>, <&mup_uci>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        // ü minuscule : Compose DQT U
+        mlo_utr: mlo_utr {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_tap &kp RALT &kp DQT &kp U>;
+        };
+        // ü majuscule : Compose DQT LS(U)
+        mup_utr: mup_utr {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_tap &kp RALT &kp DQT &kp LS(U)>;
+        };
+        utr: utr {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&mlo_utr>, <&mup_utr>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        // î minuscule : Compose CARET I
+        mlo_ici: mlo_ici {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_tap &kp RALT &kp CARET &kp I>;
+        };
+        // î majuscule : Compose CARET LS(I)
+        mup_ici: mup_ici {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_tap &kp RALT &kp CARET &kp LS(I)>;
+        };
+        ici: ici {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&mlo_ici>, <&mup_ici>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        // ï minuscule : Compose DQT I
+        mlo_itr: mlo_itr {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_tap &kp RALT &kp DQT &kp I>;
+        };
+        // ï majuscule : Compose DQT LS(I)
+        mup_itr: mup_itr {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_tap &kp RALT &kp DQT &kp LS(I)>;
+        };
+        itr: itr {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&mlo_itr>, <&mup_itr>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        // ô minuscule : Compose CARET O
+        mlo_oci: mlo_oci {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_tap &kp RALT &kp CARET &kp O>;
+        };
+        // ô majuscule : Compose CARET LS(O)
+        mup_oci: mup_oci {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_tap &kp RALT &kp CARET &kp LS(O)>;
+        };
+        oci: oci {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&mlo_oci>, <&mup_oci>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        // œ minuscule : Compose O E
+        mlo_oe: mlo_oe {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_tap &kp RALT &kp O &kp E>;
+        };
+        // œ majuscule : Compose LS(O) LS(E)
+        mup_oe: mup_oe {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_tap &kp RALT &kp LS(O) &kp LS(E)>;
+        };
+        oe: oe {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&mlo_oe>, <&mup_oe>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+
+        // ─── Accents sans majuscule ───────────────────────────────────────────
+        // « : Compose LESS_THAN LESS_THAN
+        laquo: laquo {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_tap &kp RALT &kp LESS_THAN &kp LESS_THAN>;
+        };
+        // » : Compose GREATER_THAN GREATER_THAN
+        raquo: raquo {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_tap &kp RALT &kp GREATER_THAN &kp GREATER_THAN>;
+        };
+        // € : Compose EQUAL E
+        euro: euro {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_tap &kp RALT &kp EQUAL &kp E>;
+        };
+        // — : Compose MINUS MINUS MINUS
+        mdash: mdash {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_tap &kp RALT &kp MINUS &kp MINUS &kp MINUS>;
+        };
+        // … : Compose DOT DOT DOT
+        ellip: ellip {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_tap &kp RALT &kp DOT &kp DOT &kp DOT>;
+        };
+
+        // ─── Operateurs de code ───────────────────────────────────────────────
+        // =>
+        op_arrow: op_arrow {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_tap &kp EQUAL &kp GREATER_THAN>;
+        };
+        // !=
+        op_neq: op_neq {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_tap &kp EXCL &kp EQUAL>;
+        };
+        // &&
+        op_and: op_and {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_tap &kp AMPS &kp AMPS>;
+        };
+        // ||
+        op_or: op_or {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_tap &kp PIPE &kp PIPE>;
+        };
+
+        // ─── Souris ───────────────────────────────────────────────────────────
+        // drag_on : garde le clic gauche enfonce (un clic gauche normal le relache)
+        drag_on: drag_on {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            bindings = <&macro_press &mkp LCLK>;
+        };
+
+        // ls_mclk : Shift + clic milieu (ouvrir un lien dans un nouvel onglet)
+        ls_mclk: ls_mclk {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings =
+                <&macro_press &kp LSHIFT>,
+                <&macro_tap &mkp MCLK>,
+                <&macro_release &kp LSHIFT>;
+        };
+    };
+
+    // Pas de combo studio_unlock : ZMK Studio n'est pas active (ni CONFIG_ZMK_STUDIO,
+    // ni snippet studio-rpc-usb-uart), &studio_unlock ne compilerait pas.
+
+    keymap {
         compatible = "zmk,keymap";
 
-        layer_0 {
+        // ══════════════════════════════════════════════════════════════════════
+        // Layer 0 BASE - QWERTY + home row mods (A/S/D/F = GUI/ALT/CTRL/SHIFT, J/K/L/; = SHIFT/CTRL/ALT/GUI)
+        // ══════════════════════════════════════════════════════════════════════
+        // +-------+-------+-------+-------+-------+-------+   +-------+-------+-------+-------+-------+-------+
+        // |  ESC  |   1   |   2   |   3   |   4   |   5   |   |   6   |   7   |   8   |   9   |   0   |   =   |
+        // +-------+-------+-------+-------+-------+-------+   +-------+-------+-------+-------+-------+-------+
+        // |  TAB  |   Q   |   W   |   E   |   R   |   T   |   |   Y   |   U   |   I   |   O   |   P   |   -   |
+        // +-------+-------+-------+-------+-------+-------+   +-------+-------+-------+-------+-------+-------+
+        // | SHIFT | A/GUI | S/ALT | D/CTL | F/SFT |   G   |   |   H   | J/SFT | K/CTL | L/ALT | ;/GUI |   '   |
+        // +-------+-------+-------+-------+-------+-------+   +-------+-------+-------+-------+-------+-------+
+        // |   `   |   Z   |   X   |   C   |   V   |   B   |   |   N   |   M   |   ,   |   .   |   /   |   \   |
+        // +-------+-------+-------+-------+-------+-------+   +-------+-------+-------+-------+-------+-------+
+        //                         | SPACE |NAV/DEV|SOURIS |   | ENTER |  ACC  |
+        //                                 | BSPC  | CTRL  |   |  SYM  |
+        base {
+            display-name = "Base";
             bindings = <
-&kp ESC         &kp N1  &kp N2  &kp N3        &kp N4     &kp N5      &kp N6     &kp N7     &kp N8     &kp N9            &kp N0    &kp BACKSPACE
-&kp TAB         &kp Q   &kp W   &kp E         &kp R      &kp T       &kp Y      &kp U      &kp I      &kp O             &kp P     &kp BSLH
-&kp LEFT_SHIFT  &kp A   &kp S   &kp D         &kp F      &kp G       &kp H      &kp J      &kp K      &kp L             &kp SEMI  &kp SQT
-&kp LCTRL       &kp Z   &kp X   &kp C         &kp V      &kp B       &kp N      &kp M      &kp COMMA  &kp LEFT_BRACKET  &kp FSLH  &kp MINUS
-                                &kp LEFT_ALT  &kp SPACE  &to 1       &kp LWIN   &kp SPACE
-                                              &mkp MB1   &mkp MB2    &kp ENTER
+&kp ESC     &kp N1       &kp N2       &kp N3        &kp N4           &kp N5         &kp N6     &kp N7         &kp N8        &kp N9       &kp N0          &kp EQUAL
+&kp TAB     &kp Q        &kp W        &kp E         &kp R            &kp T          &kp Y      &kp U          &kp I         &kp O        &kp P           &kp MINUS
+&kp LSHIFT  &hml LGUI A  &hml LALT S  &hml LCTRL D  &hml LSHIFT F    &kp G          &kp H      &hmr RSHIFT J  &hmr RCTRL K  &hmr LALT L  &hmr RGUI SEMI  &kp SQT
+&kp GRAVE   &kp Z        &kp X        &kp C         &kp V            &kp B          &kp N      &kp M          &kp COMMA     &kp DOT      &kp SLASH       &kp BSLH
+                                      &kp SPACE     &navdev NAV DEV  &tog SOURIS    &kp ENTER  &mo ACC
+                                                    &kp BSPC         &kp LCTRL      &mo SYM
             >;
-             sensor-bindings = <&scroll_vertical_encoder>,   // 编码器1：上下滚动
-                             <&scroll_horizontal_encoder>;  // 编码器2：左右滚动
-
+            sensor-bindings = <&scroll_vertical_encoder>, <&scroll_horizontal_encoder>;
         };
 
-        layer_1 {
+        // ══════════════════════════════════════════════════════════════════════
+        // Layer 1 SOURIS - toggle ; main droite transparente
+        // ══════════════════════════════════════════════════════════════════════
+        // +-------+-------+-------+-------+-------+-------+   +-------+-------+-------+-------+-------+-------+
+        // |SOURIS |S+MCLK |  xxx  |  xxx  |  xxx  |  xxx  |   |       |       |       |       |       |       |
+        // +-------+-------+-------+-------+-------+-------+   +-------+-------+-------+-------+-------+-------+
+        // |       |       |  MB4  |  MB5  | tSCRL | tSNIP |   |       |       |       |       |       |       |
+        // +-------+-------+-------+-------+-------+-------+   +-------+-------+-------+-------+-------+-------+
+        // | SHIFT | CTRL  | MCLK  | RCLK  | LCLK  | DRAG  |   |       |       |       |       |       |       |
+        // +-------+-------+-------+-------+-------+-------+   +-------+-------+-------+-------+-------+-------+
+        // |       |  C-Z  |  C-X  |  C-C  |  C-V  |  C-Y  |   |       |       |       |       |       |       |
+        // +-------+-------+-------+-------+-------+-------+   +-------+-------+-------+-------+-------+-------+
+        //                         | LCLK  |SCROLL |SOURIS |   |       |       |
+        //                                 | SNIP  | RCLK  |   |       |
+        souris {
+            display-name = "Souris";
             bindings = <
-&kp F1          &kp F2           &kp F3           &kp F4           &kp F5           &kp F6        &kp F7     &kp F8       &kp F9          &kp F10        &kp F11   &kp F12
-&kp CAPS        &none            &none            &none            &none            &none         &none      &none        &kp UP          &none          &none     &none
-&kp LEFT_SHIFT  &none            &none            &none            &bt BT_NXT       &bt BT_CLR    &none      &kp LEFT    &kp DOWN         &kp RIGHT      &none     &none
-&kp LCTRL       &none            &none            &none            &none            &none         &none      &none       &kp PERIOD    &kp RIGHT_BRACKET  &none    &kp EQUAL
-                                                  &kp LEFT_ALT     &kp SPACE        &to 0         &none      &none
-                                                                   &mkp MB1         &mkp MB2      &kp ENTER
+&tog SOURIS  &ls_mclk   &none      &none      &none        &none          &trans  &trans  &trans  &trans  &trans  &trans
+&trans       &trans     &mkp MB4   &mkp MB5   &tog SCROLL  &tog SNIP      &trans  &trans  &trans  &trans  &trans  &trans
+&kp LSHIFT   &kp LCTRL  &mkp MCLK  &mkp RCLK  &mkp LCLK    &drag_on       &trans  &trans  &trans  &trans  &trans  &trans
+&trans       &kp LC(Z)  &kp LC(X)  &kp LC(C)  &kp LC(V)    &kp LC(Y)      &trans  &trans  &trans  &trans  &trans  &trans
+                                   &mkp LCLK  &mo SCROLL   &tog SOURIS    &trans  &trans
+                                              &mo SNIP     &mkp RCLK      &trans
             >;
-
-          
+            sensor-bindings = <&scroll_vertical_encoder>, <&scroll_horizontal_encoder>;
         };
 
-        /* layer_2 {
+        // ══════════════════════════════════════════════════════════════════════
+        // Layer 2 ACC - accents via Compose (Right Alt) ; Shift au pouce (54) pour les majuscules
+        // ══════════════════════════════════════════════════════════════════════
+        // +-------+-------+-------+-------+-------+-------+   +-------+-------+-------+-------+-------+-------+
+        // |       |       |       |       |       |       |   |       |       |       |       |       |       |
+        // +-------+-------+-------+-------+-------+-------+   +-------+-------+-------+-------+-------+-------+
+        // |       |   ë   |   ê   |   é   |   è   |       |   |       |   ù   |   î   |   ô   |   œ   |   —   |
+        // +-------+-------+-------+-------+-------+-------+   +-------+-------+-------+-------+-------+-------+
+        // |       |   à   |   â   |   «   |   »   |       |   |       |   û   |   ï   |   ü   |       |       |
+        // +-------+-------+-------+-------+-------+-------+   +-------+-------+-------+-------+-------+-------+
+        // |       |       |       |   ç   |   €   |       |   |       |       |       |   …   |       |       |
+        // +-------+-------+-------+-------+-------+-------+   +-------+-------+-------+-------+-------+-------+
+        //                         |       |       |       |   |       |       |
+        //                                 |       | SHIFT |   |       |
+        acc {
+            display-name = "Accents";
             bindings = <
-&none  &none   &none    &none   &none         &none         &kp N1         &none         &none     &none  &none   &to 0
-&none  &none   &none    &none   &none         &none         &none         &none          &rgb_ug RGB_BRD &rgb_ug RGB_BRI  &rgb_ug RGB_EFF   &rgb_ug RGB_TOG
-&none  &none   &none    &none   &none         &none         &none         &mkp LCLK     &mkp RCLK  &none  &none   &none
-&none  &none   &none    &none   &bt BT_NXT  &bt BT_CLR    &none         &none         &none     &none  &none   &none
-                                   &none         &none         &none         &none         &none
-                                                 &none         &none         &none
+&trans  &trans  &trans  &trans  &trans  &trans        &trans  &trans  &trans  &trans  &trans  &trans
+&trans  &etr    &eci    &eac    &egr    &trans        &trans  &ugr    &ici    &oci    &oe     &mdash
+&trans  &agr    &aci    &laquo  &raquo  &trans        &trans  &uci    &itr    &utr    &trans  &trans
+&trans  &trans  &trans  &cce    &euro   &trans        &trans  &trans  &trans  &ellip  &trans  &trans
+                        &trans  &trans  &trans        &trans  &trans
+                                &trans  &kp LSHIFT    &trans
             >;
-       
-            
+            sensor-bindings = <&scroll_vertical_encoder>, <&scroll_horizontal_encoder>;
         };
 
-       Mouse {
+        // ══════════════════════════════════════════════════════════════════════
+        // Layer 3 SYM - ouvrants a gauche, fermants a droite (miroir)
+        // ══════════════════════════════════════════════════════════════════════
+        // +-------+-------+-------+-------+-------+-------+   +-------+-------+-------+-------+-------+-------+
+        // |       |       |       |       |       |       |   |       |       |       |       |       |       |
+        // +-------+-------+-------+-------+-------+-------+   +-------+-------+-------+-------+-------+-------+
+        // |       |   !   |   @   |   #   |   $   |   %   |   |   ^   |   &   |   *   |   ?   |   /   |   ;   |
+        // +-------+-------+-------+-------+-------+-------+   +-------+-------+-------+-------+-------+-------+
+        // |       |   <   |   {   |   [   |   (   |   =   |   |   -   |   )   |   ]   |   }   |   >   |   "   |
+        // +-------+-------+-------+-------+-------+-------+   +-------+-------+-------+-------+-------+-------+
+        // |       |   ~   |   |   |   `   |   +   |   :   |   |       |  =>   |  !=   |  &&   |  ||   |       |
+        // +-------+-------+-------+-------+-------+-------+   +-------+-------+-------+-------+-------+-------+
+        //                         |       |       |       |   |       |       |
+        //                                 |       |       |   |       |
+        sym {
+            display-name = "Sym";
             bindings = <
-&none        &none         &none         &none         &none      &none         &none       &none      &none         &none         &none         &none
-&none        &bt BT_SEL 0  &bt BT_SEL 1  &bt BT_SEL 3  &none      &bt BT_CLR    &bt BT_CLR  &none      &bt BT_SEL 2  &bt BT_SEL 1  &bt BT_SEL 0  &none
-&none        &trans        &trans        &mkp MCLK     &trans     &none         &none       &trans     &mkp MCLK     &trans        &trans        &none
-&bootloader  &trans        &mkp RCLK     &mo 4         &mkp LCLK  &mo 5         &mo 5       &mkp LCLK  &mo 4         &mkp RCLK     &trans        &bootloader
-                                         &mo 5         &mkp LCLK  &mkp RCLK     &mkp RCLK   &mkp LCLK
-                                                       &none      &trans        &trans
+&trans  &trans         &trans    &trans     &trans    &trans       &trans     &trans     &trans    &trans     &trans            &trans
+&trans  &kp EXCL       &kp AT    &kp HASH   &kp DLLR  &kp PRCNT    &kp CARET  &kp AMPS   &kp STAR  &kp QMARK  &kp SLASH         &kp SEMI
+&trans  &kp LESS_THAN  &kp LBRC  &kp LBKT   &kp LPAR  &kp EQUAL    &kp MINUS  &kp RPAR   &kp RBKT  &kp RBRC   &kp GREATER_THAN  &kp DQT
+&trans  &kp TILDE      &kp PIPE  &kp GRAVE  &kp PLUS  &kp COLON    &trans     &op_arrow  &op_neq   &op_and    &op_or            &trans
+                                 &trans     &trans    &trans       &trans     &trans
+                                            &trans    &trans       &trans
             >;
-
-            
+            sensor-bindings = <&scroll_vertical_encoder>, <&scroll_horizontal_encoder>;
         };
 
-        layer_4 {
+        // ══════════════════════════════════════════════════════════════════════
+        // Layer 4 NAV - maintien du pouce 49
+        // ══════════════════════════════════════════════════════════════════════
+        // +-------+-------+-------+-------+-------+-------+   +-------+-------+-------+-------+-------+-------+
+        // |  F1   |  F2   |  F3   |  F4   |  F5   |  F6   |   |  F7   |  F8   |  F9   |  F10  |  F11  |  F12  |
+        // +-------+-------+-------+-------+-------+-------+   +-------+-------+-------+-------+-------+-------+
+        // |       |C-S-TAB|  C-W  | C-TAB |  C-F  |  C-S  |   | PGUP  | HOME  |  UP   |  END  |  DEL  |       |
+        // +-------+-------+-------+-------+-------+-------+   +-------+-------+-------+-------+-------+-------+
+        // |       |  GUI  |  ALT  | CTRL  | SHIFT |  C-A  |   | PGDN  | LEFT  | DOWN  | RIGHT |       |       |
+        // +-------+-------+-------+-------+-------+-------+   +-------+-------+-------+-------+-------+-------+
+        // |       |  C-Z  |  C-X  |  C-C  |  C-V  |  C-Y  |   |C-LEFT |C-RIGHT|       |       |       |       |
+        // +-------+-------+-------+-------+-------+-------+   +-------+-------+-------+-------+-------+-------+
+        //                         |       |       |       |   |       |       |
+        //                                 |       |       |   |       |
+        nav {
+            display-name = "Nav";
             bindings = <
-&trans  &trans  &trans     &trans     &trans     &trans       &trans     &trans     &trans     &trans     &trans  &trans
-&trans  &trans  &trans     &trans     &trans     &trans       &trans     &trans     &trans     &trans     &trans  &trans
-&trans  &trans  &trans     &mkp MCLK  &trans     &trans       &trans     &trans     &mkp MCLK  &trans     &trans  &trans
-&trans  &trans  &mkp RCLK  &trans     &mkp LCLK  &trans       &trans     &mkp LCLK  &trans     &mkp RCLK  &trans  &trans
-                           &trans     &mkp LCLK  &mkp RCLK    &mkp RCLK  &mkp LCLK
-                                      &trans     &trans       &trans
+&kp F1  &kp F2           &kp F3     &kp F4       &kp F5      &kp F6       &kp F7        &kp F8         &kp F9    &kp F10    &kp F11  &kp F12
+&trans  &kp LC(LS(TAB))  &kp LC(W)  &kp LC(TAB)  &kp LC(F)   &kp LC(S)    &kp PG_UP     &kp HOME       &kp UP    &kp END    &kp DEL  &trans
+&trans  &kp LGUI         &kp LALT   &kp LCTRL    &kp LSHIFT  &kp LC(A)    &kp PG_DN     &kp LEFT       &kp DOWN  &kp RIGHT  &trans   &trans
+&trans  &kp LC(Z)        &kp LC(X)  &kp LC(C)    &kp LC(V)   &kp LC(Y)    &kp LC(LEFT)  &kp LC(RIGHT)  &trans    &trans     &trans   &trans
+                                    &trans       &trans      &trans       &trans        &trans
+                                                 &trans      &trans       &trans
             >;
-                
-                
-               
+            sensor-bindings = <&scroll_vertical_encoder>, <&scroll_horizontal_encoder>;
         };
 
-        layer_5 {
+        // ══════════════════════════════════════════════════════════════════════
+        // Layer 5 DEV - appui court sur 49 (sticky layer, une seule touche)
+        // ══════════════════════════════════════════════════════════════════════
+        // +-------+-------+-------+-------+-------+-------+   +-------+-------+-------+-------+-------+-------+
+        // |  xxx  |  F8   |  F10  |  F11  | S-F11 |  C-\  |   |  C--  |  C-=  |  C-0  |  xxx  |  xxx  |  xxx  |
+        // +-------+-------+-------+-------+-------+-------+   +-------+-------+-------+-------+-------+-------+
+        // |  xxx  | C-S-J | C-S-K | C-S-E | C-S-D | C-S-S |   |A-LEFT |A-RIGHT|  F5   | C-F5  |  C-U  |  xxx  |
+        // +-------+-------+-------+-------+-------+-------+   +-------+-------+-------+-------+-------+-------+
+        // |  xxx  | C-S-P |  C-P  |  F12  | C-S-C | C-S-M |   |  C-L  |  C-T  | C-S-T |  C-H  |  C-J  |  xxx  |
+        // +-------+-------+-------+-------+-------+-------+   +-------+-------+-------+-------+-------+-------+
+        // |  xxx  |  C-[  |  C-]  |  C-L  |C-S-DEL| C-S-N |   | C-S-P | C-S-F |  C-`  | S-A-F | C-S-E |  xxx  |
+        // +-------+-------+-------+-------+-------+-------+   +-------+-------+-------+-------+-------+-------+
+        //                         |  xxx  |  xxx  |  xxx  |   |  xxx  |  xxx  |
+        //                                 |  xxx  |  xxx  |   |  xxx  |
+        dev {
+            display-name = "Dev";
             bindings = <
-&trans  &trans  &trans     &trans     &trans     &trans       &trans     &trans     &trans     &trans     &trans  &trans
-&trans  &trans  &trans     &trans     &trans     &trans       &trans     &trans     &trans     &trans     &trans  &trans
-&trans  &trans  &trans     &mkp MCLK  &trans     &trans       &trans     &trans     &mkp MCLK  &trans     &trans  &trans
-&trans  &trans  &mkp RCLK  &trans     &mkp LCLK  &trans       &trans     &mkp LCLK  &trans     &mkp RCLK  &trans  &trans
-                           &trans     &mkp LCLK  &mkp RCLK    &mkp RCLK  &mkp LCLK
-                                      &trans     &trans       &trans
+&none  &kp F8         &kp F10        &kp F11        &kp LS(F11)      &kp LC(BSLH)     &kp LC(MINUS)  &kp LC(EQUAL)  &kp LC(N0)     &none          &none          &none
+&none  &kp LC(LS(J))  &kp LC(LS(K))  &kp LC(LS(E))  &kp LC(LS(D))    &kp LC(LS(S))    &kp LA(LEFT)   &kp LA(RIGHT)  &kp F5         &kp LC(F5)     &kp LC(U)      &none
+&none  &kp LC(LS(P))  &kp LC(P)      &kp F12        &kp LC(LS(C))    &kp LC(LS(M))    &kp LC(L)      &kp LC(T)      &kp LC(LS(T))  &kp LC(H)      &kp LC(J)      &none
+&none  &kp LC(LBKT)   &kp LC(RBKT)   &kp LC(L)      &kp LC(LS(DEL))  &kp LC(LS(N))    &kp LC(LS(P))  &kp LC(LS(F))  &kp LC(GRAVE)  &kp LS(LA(F))  &kp LC(LS(E))  &none
+                                     &none          &none            &none            &none          &none
+                                                    &none            &none            &none
             >;
-                
-                
-        };*/
+            sensor-bindings = <&scroll_vertical_encoder>, <&scroll_horizontal_encoder>;
+        };
+
+        // ══════════════════════════════════════════════════════════════════════
+        // Layer 6 RGL - NAV + SYM maintenus ensemble (conditional layer)
+        // ══════════════════════════════════════════════════════════════════════
+        // +-------+-------+-------+-------+-------+-------+   +-------+-------+-------+-------+-------+-------+
+        // | BOOT  |  xxx  |  xxx  |  xxx  |  xxx  |  xxx  |   |  xxx  |  xxx  |  xxx  |  xxx  |  xxx  | BOOT  |
+        // +-------+-------+-------+-------+-------+-------+   +-------+-------+-------+-------+-------+-------+
+        // |  xxx  |  BT0  |  BT1  |  BT2  | BTCLR |OUTTOG |   |  xxx  |  xxx  |  xxx  |  xxx  |  xxx  |  xxx  |
+        // +-------+-------+-------+-------+-------+-------+   +-------+-------+-------+-------+-------+-------+
+        // | RESET | PREV  | PLAY  | NEXT  | MUTE  |  xxx  |   |  xxx  | VOL-  | VOL+  |  xxx  |  xxx  | RESET |
+        // +-------+-------+-------+-------+-------+-------+   +-------+-------+-------+-------+-------+-------+
+        // |  xxx  | CAPS  |  xxx  |  xxx  |  xxx  |  xxx  |   |  xxx  |  xxx  |  xxx  |  xxx  |  xxx  |  xxx  |
+        // +-------+-------+-------+-------+-------+-------+   +-------+-------+-------+-------+-------+-------+
+        //                         |       |       |       |   |       |       |
+        //                                 |       |       |   |       |
+        rgl {
+            display-name = "Reglages";
+            bindings = <
+&bootloader  &none         &none         &none         &none       &none           &none   &none         &none         &none  &none  &bootloader
+&none        &bt BT_SEL 0  &bt BT_SEL 1  &bt BT_SEL 2  &bt BT_CLR  &out OUT_TOG    &none   &none         &none         &none  &none  &none
+&sys_reset   &kp C_PREV    &kp C_PP      &kp C_NEXT    &kp C_MUTE  &none           &none   &kp C_VOL_DN  &kp C_VOL_UP  &none  &none  &sys_reset
+&none        &kp CAPS      &none         &none         &none       &none           &none   &none         &none         &none  &none  &none
+                                         &trans        &trans      &trans          &trans  &trans
+                                                       &trans      &trans          &trans
+            >;
+            sensor-bindings = <&scroll_vertical_encoder>, <&scroll_horizontal_encoder>;
+        };
+
+        // ══════════════════════════════════════════════════════════════════════
+        // Layer 7 SCROLL - transparent ; le pilote trackball passe en defilement (scroll-layers)
+        // ══════════════════════════════════════════════════════════════════════
+        // +-------+-------+-------+-------+-------+-------+   +-------+-------+-------+-------+-------+-------+
+        // |       |       |       |       |       |       |   |       |       |       |       |       |       |
+        // +-------+-------+-------+-------+-------+-------+   +-------+-------+-------+-------+-------+-------+
+        // |       |       |       |       |       |       |   |       |       |       |       |       |       |
+        // +-------+-------+-------+-------+-------+-------+   +-------+-------+-------+-------+-------+-------+
+        // |       |       |       |       |       |       |   |       |       |       |       |       |       |
+        // +-------+-------+-------+-------+-------+-------+   +-------+-------+-------+-------+-------+-------+
+        // |       |       |       |       |       |       |   |       |       |       |       |       |       |
+        // +-------+-------+-------+-------+-------+-------+   +-------+-------+-------+-------+-------+-------+
+        //                         |       |       |       |   |       |       |
+        //                                 |       |       |   |       |
+        scroll {
+            display-name = "Scroll";
+            bindings = <
+&trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans  &trans  &trans
+&trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans  &trans  &trans
+&trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans  &trans  &trans
+&trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans  &trans  &trans
+                        &trans  &trans  &trans    &trans  &trans
+                                &trans  &trans    &trans
+            >;
+            sensor-bindings = <&scroll_vertical_encoder>, <&scroll_horizontal_encoder>;
+        };
+
+        // ══════════════════════════════════════════════════════════════════════
+        // Layer 8 SNIP - transparent ; le pilote trackball passe en mode precis (snipe-layers)
+        // ══════════════════════════════════════════════════════════════════════
+        // +-------+-------+-------+-------+-------+-------+   +-------+-------+-------+-------+-------+-------+
+        // |       |       |       |       |       |       |   |       |       |       |       |       |       |
+        // +-------+-------+-------+-------+-------+-------+   +-------+-------+-------+-------+-------+-------+
+        // |       |       |       |       |       |       |   |       |       |       |       |       |       |
+        // +-------+-------+-------+-------+-------+-------+   +-------+-------+-------+-------+-------+-------+
+        // |       |       |       |       |       |       |   |       |       |       |       |       |       |
+        // +-------+-------+-------+-------+-------+-------+   +-------+-------+-------+-------+-------+-------+
+        // |       |       |       |       |       |       |   |       |       |       |       |       |       |
+        // +-------+-------+-------+-------+-------+-------+   +-------+-------+-------+-------+-------+-------+
+        //                         |       |       |       |   |       |       |
+        //                                 |       |       |   |       |
+        snip {
+            display-name = "Snipe";
+            bindings = <
+&trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans  &trans  &trans
+&trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans  &trans  &trans
+&trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans  &trans  &trans
+&trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans  &trans  &trans
+                        &trans  &trans  &trans    &trans  &trans
+                                &trans  &trans    &trans
+            >;
+            sensor-bindings = <&scroll_vertical_encoder>, <&scroll_horizontal_encoder>;
+        };
     };
 };
-
-
-
