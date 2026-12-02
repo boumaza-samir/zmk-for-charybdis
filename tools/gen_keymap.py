@@ -71,8 +71,8 @@ def win_macro(name, code, comment):
         {name}: {name} {{
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <10>;
-            tap-ms = <10>;
+            wait-ms = <20>;
+            tap-ms = <20>;
             bindings =
                 <&macro_press &kp LALT>,
                 <&macro_tap {keys}>,
@@ -86,8 +86,8 @@ def lnx_macro(name, hexa, comment):
         {name}: {name} {{
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <10>;
-            tap-ms = <10>;
+            wait-ms = <20>;
+            tap-ms = <20>;
             bindings =
                 <&macro_tap &kp LC(LS(U))>,
                 <&macro_tap {keys}>,
