@@ -71,8 +71,8 @@ def win_macro(name, code, comment):
         {name}: {name} {{
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <30>;
-            tap-ms = <30>;
+            wait-ms = <10>;
+            tap-ms = <10>;
             bindings =
                 <&macro_press &kp LALT>,
                 <&macro_tap {keys}>,
@@ -86,8 +86,8 @@ def lnx_macro(name, hexa, comment):
         {name}: {name} {{
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <30>;
-            tap-ms = <30>;
+            wait-ms = <10>;
+            tap-ms = <10>;
             bindings =
                 <&macro_tap &kp LC(LS(U))>,
                 <&macro_tap {keys}>,
@@ -131,15 +131,15 @@ L.append(mk("base", "Base", "0 BASE - QWERTY + home row mods (A/S/D/F = GUI/ALT/
     ["&kp LSHIFT", "&hml LGUI A", "&hml LALT S", "&hml LCTRL D", "&hml LSHIFT F", "&kp G",
      "&kp H", "&hmr RSHIFT J", "&hmr RCTRL K", "&hmr LALT L", "&hmr RGUI SEMI", "&kp SQT"],
     kp("GRAVE", "Z", "X", "C", "V", "B", "N", "M", "COMMA", "DOT", "SLASH", "BSLH"),
-    ["&kp SPACE", "&navdev NAV DEV", "&tog SOURIS", "&kp ENTER", "&mo ACC",
-     "&kp BSPC", "&kp LCTRL", "&mo SYM"]))
+    ["&tog SOURIS", "&mo SYM", "&kp ENTER", "&kp SPACE", "&mo ACC",
+     "&kp LCTRL", "&kp BSPC", "&navdev NAV DEV"]))
 
 L.append(mk("souris", "Souris", "1 SOURIS - toggle ; main droite transparente",
     ["&tog SOURIS", "&ls_mclk", N, N, N, N] + [T] * 6,
     [T, T, "&mkp MB4", "&mkp MB5", "&tog SCROLL", "&tog SNIP"] + [T] * 6,
     ["&kp LSHIFT", "&kp LCTRL", "&mkp MCLK", "&mkp RCLK", "&mkp LCLK", "&drag_on"] + [T] * 6,
     [T, "&kp LC(Z)", "&kp LC(X)", "&kp LC(C)", "&kp LC(V)", "&kp LC(Y)"] + [T] * 6,
-    ["&mkp LCLK", "&mo SCROLL", "&tog SOURIS", T, T, "&mo SNIP", "&mkp RCLK", T]))
+    ["&tog SOURIS", "&mo SCROLL", "&mkp LCLK", T, T, "&mo SNIP", "&mkp RCLK", T]))
 
 def acc_layer(o, name, disp, doc):
     a = lambda n: f"&{o}_{n}"
@@ -159,14 +159,15 @@ L.append(mk("sym", "Sym", "3 SYM - ouvrants a gauche, fermants a droite (miroir)
     [T] + kp("TILDE", "PIPE", "GRAVE", "PLUS", "COLON") + [T, "&op_arrow", "&op_neq", "&op_and", "&op_or", T],
     [T] * 8))
 
-L.append(mk("nav", "Nav", "4 NAV - maintien du pouce 49",
+L.append(mk("nav", "Nav", "4 NAV - maintien du pouce 55 ; fleches a gauche, raccourcis et mods a droite",
     kp("F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12"),
-    [T] + kp("LC(LS(TAB))", "LC(W)", "LC(TAB)", "LC(F)", "LC(S)", "PG_UP", "HOME", "UP", "END", "DEL") + [T],
-    [T] + kp("LGUI", "LALT", "LCTRL", "LSHIFT", "LC(A)", "PG_DN", "LEFT", "DOWN", "RIGHT") + [T, T],
-    [T] + kp("LC(Z)", "LC(X)", "LC(C)", "LC(V)", "LC(Y)", "LC(LEFT)", "LC(RIGHT)") + [T] * 4,
+    [T] + kp("PG_UP", "HOME", "UP", "END", "DEL", "LC(LS(TAB))", "LC(W)", "LC(TAB)", "LC(F)", "LC(S)") + [T],
+    # LALT (et non RALT) en 33 : RALT = AltGr sur les dispositions internationales
+    [T] + kp("PG_DN", "LEFT", "DOWN", "RIGHT") + [T] + kp("LC(A)", "RSHIFT", "RCTRL", "LALT", "RGUI") + [T],
+    [T, T, "&kp LC(LEFT)", T, "&kp LC(RIGHT)", T] + kp("LC(Z)", "LC(X)", "LC(C)", "LC(V)", "LC(Y)") + [T],
     [T] * 8))
 
-L.append(mk("dev", "Dev", "5 DEV - appui court sur 49 (sticky layer, une seule touche)",
+L.append(mk("dev", "Dev", "5 DEV - appui court sur 55 (sticky layer, une seule touche) ; un pouce annule",
     [N] + kp("F8", "F10", "F11", "LS(F11)", "LC(BSLH)", "LC(MINUS)", "LC(EQUAL)", "LC(N0)") + [N] * 3,
     [N] + kp("LC(LS(J))", "LC(LS(K))", "LC(LS(E))", "LC(LS(D))", "LC(LS(S))",
              "LA(LEFT)", "LA(RIGHT)", "F5", "LC(F5)", "LC(U)") + [N],
@@ -195,10 +196,13 @@ L.append(acc_layer("l", "acc_lnx", "Accents Linux", "10 ACC_LNX - accents Linux 
 _rgl = next(l for l in L if l["name"] == "rgl"); _fl = [b for r in _rgl["rows"] for b in r]
 assert _fl[12] == "&tog LNX" and _fl[25] == "&kp C_PREV" and _fl[37] == "&kp CAPS" and _fl[38] == "&kp KP_NUM"
 _lnx = next(l for l in L if l["name"] == "lnx"); assert _lnx["th"][52 - 48] == "&mo ACC_LNX"
+assert L[0]["th"] == ["&tog SOURIS", "&mo SYM", "&kp ENTER", "&kp SPACE", "&mo ACC",
+                      "&kp LCTRL", "&kp BSPC", "&navdev NAV DEV"]
 
 LABELS.update({
     "&trans": "", "&none": "xxx", "&bootloader": "BOOT", "&sys_reset": "RESET",
     "&kp LSHIFT": "SHIFT", "&kp LCTRL": "CTRL", "&kp LGUI": "GUI", "&kp LALT": "ALT",
+    "&kp RSHIFT": "SHIFT", "&kp RCTRL": "CTRL", "&kp RGUI": "GUI",
     "&kp SPACE": "SPACE", "&kp ENTER": "ENTER", "&kp BSPC": "BSPC", "&kp GRAVE": "`",
     "&kp BSLH": "\\", "&kp SLASH": "/", "&kp COMMA": ",", "&kp DOT": ".", "&kp SQT": "'",
     "&kp MINUS": "-", "&kp EQUAL": "=", "&kp EXCL": "!", "&kp AT": "@", "&kp HASH": "#",
@@ -308,6 +312,9 @@ src = f"""// ══════════════════════�
 //  Positions : 0-47 = 4 rangees x 12 colonnes (6 gauche | 6 droite)
 //              48 49 50 = pouces gauche haut (ext -> int) | 51 52 = droite haut (int -> ext)
 //              53 54    = pouces gauche bas  (ext -> int) | 55    = droite bas
+//
+//  Pouces BASE : 48 SOURIS  49 SYM  50 Entree | 51 Espace  52 ACC
+//                53 Ctrl    54 Retour arriere | 55 NAV (maintenu) / DEV (appui court)
 //
 //  Accents : codes Alt (Windows, Verr Num actif) ou Ctrl+Shift+U (Linux, sélecteur
 //  NAV+SYM → touche OS). Aucun logiciel ni réglage système requis.

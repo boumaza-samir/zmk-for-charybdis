@@ -11,6 +11,9 @@
 //              48 49 50 = pouces gauche haut (ext -> int) | 51 52 = droite haut (int -> ext)
 //              53 54    = pouces gauche bas  (ext -> int) | 55    = droite bas
 //
+//  Pouces BASE : 48 SOURIS  49 SYM  50 Entree | 51 Espace  52 ACC
+//                53 Ctrl    54 Retour arriere | 55 NAV (maintenu) / DEV (appui court)
+//
 //  Accents : codes Alt (Windows, Verr Num actif) ou Ctrl+Shift+U (Linux, sélecteur
 //  NAV+SYM → touche OS). Aucun logiciel ni réglage système requis.
 //  Le clavier démarre en mode Windows.
@@ -150,8 +153,8 @@
         w_eac_lo: w_eac_lo {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <30>;
-            tap-ms = <30>;
+            wait-ms = <10>;
+            tap-ms = <10>;
             bindings =
                 <&macro_press &kp LALT>,
                 <&macro_tap &kp KP_N0 &kp KP_N2 &kp KP_N3 &kp KP_N3>,
@@ -161,8 +164,8 @@
         w_eac_up: w_eac_up {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <30>;
-            tap-ms = <30>;
+            wait-ms = <10>;
+            tap-ms = <10>;
             bindings =
                 <&macro_press &kp LALT>,
                 <&macro_tap &kp KP_N0 &kp KP_N2 &kp KP_N0 &kp KP_N1>,
@@ -178,8 +181,8 @@
         w_egr_lo: w_egr_lo {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <30>;
-            tap-ms = <30>;
+            wait-ms = <10>;
+            tap-ms = <10>;
             bindings =
                 <&macro_press &kp LALT>,
                 <&macro_tap &kp KP_N0 &kp KP_N2 &kp KP_N3 &kp KP_N2>,
@@ -189,8 +192,8 @@
         w_egr_up: w_egr_up {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <30>;
-            tap-ms = <30>;
+            wait-ms = <10>;
+            tap-ms = <10>;
             bindings =
                 <&macro_press &kp LALT>,
                 <&macro_tap &kp KP_N0 &kp KP_N2 &kp KP_N0 &kp KP_N0>,
@@ -206,8 +209,8 @@
         w_eci_lo: w_eci_lo {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <30>;
-            tap-ms = <30>;
+            wait-ms = <10>;
+            tap-ms = <10>;
             bindings =
                 <&macro_press &kp LALT>,
                 <&macro_tap &kp KP_N0 &kp KP_N2 &kp KP_N3 &kp KP_N4>,
@@ -217,8 +220,8 @@
         w_eci_up: w_eci_up {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <30>;
-            tap-ms = <30>;
+            wait-ms = <10>;
+            tap-ms = <10>;
             bindings =
                 <&macro_press &kp LALT>,
                 <&macro_tap &kp KP_N0 &kp KP_N2 &kp KP_N0 &kp KP_N2>,
@@ -234,8 +237,8 @@
         w_etr_lo: w_etr_lo {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <30>;
-            tap-ms = <30>;
+            wait-ms = <10>;
+            tap-ms = <10>;
             bindings =
                 <&macro_press &kp LALT>,
                 <&macro_tap &kp KP_N0 &kp KP_N2 &kp KP_N3 &kp KP_N5>,
@@ -245,8 +248,8 @@
         w_etr_up: w_etr_up {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <30>;
-            tap-ms = <30>;
+            wait-ms = <10>;
+            tap-ms = <10>;
             bindings =
                 <&macro_press &kp LALT>,
                 <&macro_tap &kp KP_N0 &kp KP_N2 &kp KP_N0 &kp KP_N3>,
@@ -262,8 +265,8 @@
         w_agr_lo: w_agr_lo {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <30>;
-            tap-ms = <30>;
+            wait-ms = <10>;
+            tap-ms = <10>;
             bindings =
                 <&macro_press &kp LALT>,
                 <&macro_tap &kp KP_N0 &kp KP_N2 &kp KP_N2 &kp KP_N4>,
@@ -273,8 +276,8 @@
         w_agr_up: w_agr_up {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <30>;
-            tap-ms = <30>;
+            wait-ms = <10>;
+            tap-ms = <10>;
             bindings =
                 <&macro_press &kp LALT>,
                 <&macro_tap &kp KP_N0 &kp KP_N1 &kp KP_N9 &kp KP_N2>,
@@ -290,8 +293,8 @@
         w_aci_lo: w_aci_lo {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <30>;
-            tap-ms = <30>;
+            wait-ms = <10>;
+            tap-ms = <10>;
             bindings =
                 <&macro_press &kp LALT>,
                 <&macro_tap &kp KP_N0 &kp KP_N2 &kp KP_N2 &kp KP_N6>,
@@ -301,8 +304,8 @@
         w_aci_up: w_aci_up {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <30>;
-            tap-ms = <30>;
+            wait-ms = <10>;
+            tap-ms = <10>;
             bindings =
                 <&macro_press &kp LALT>,
                 <&macro_tap &kp KP_N0 &kp KP_N1 &kp KP_N9 &kp KP_N4>,
@@ -318,8 +321,8 @@
         w_cce_lo: w_cce_lo {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <30>;
-            tap-ms = <30>;
+            wait-ms = <10>;
+            tap-ms = <10>;
             bindings =
                 <&macro_press &kp LALT>,
                 <&macro_tap &kp KP_N0 &kp KP_N2 &kp KP_N3 &kp KP_N1>,
@@ -329,8 +332,8 @@
         w_cce_up: w_cce_up {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <30>;
-            tap-ms = <30>;
+            wait-ms = <10>;
+            tap-ms = <10>;
             bindings =
                 <&macro_press &kp LALT>,
                 <&macro_tap &kp KP_N0 &kp KP_N1 &kp KP_N9 &kp KP_N9>,
@@ -346,8 +349,8 @@
         w_ugr_lo: w_ugr_lo {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <30>;
-            tap-ms = <30>;
+            wait-ms = <10>;
+            tap-ms = <10>;
             bindings =
                 <&macro_press &kp LALT>,
                 <&macro_tap &kp KP_N0 &kp KP_N2 &kp KP_N4 &kp KP_N9>,
@@ -357,8 +360,8 @@
         w_ugr_up: w_ugr_up {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <30>;
-            tap-ms = <30>;
+            wait-ms = <10>;
+            tap-ms = <10>;
             bindings =
                 <&macro_press &kp LALT>,
                 <&macro_tap &kp KP_N0 &kp KP_N2 &kp KP_N1 &kp KP_N7>,
@@ -374,8 +377,8 @@
         w_uci_lo: w_uci_lo {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <30>;
-            tap-ms = <30>;
+            wait-ms = <10>;
+            tap-ms = <10>;
             bindings =
                 <&macro_press &kp LALT>,
                 <&macro_tap &kp KP_N0 &kp KP_N2 &kp KP_N5 &kp KP_N1>,
@@ -385,8 +388,8 @@
         w_uci_up: w_uci_up {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <30>;
-            tap-ms = <30>;
+            wait-ms = <10>;
+            tap-ms = <10>;
             bindings =
                 <&macro_press &kp LALT>,
                 <&macro_tap &kp KP_N0 &kp KP_N2 &kp KP_N1 &kp KP_N9>,
@@ -402,8 +405,8 @@
         w_utr_lo: w_utr_lo {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <30>;
-            tap-ms = <30>;
+            wait-ms = <10>;
+            tap-ms = <10>;
             bindings =
                 <&macro_press &kp LALT>,
                 <&macro_tap &kp KP_N0 &kp KP_N2 &kp KP_N5 &kp KP_N2>,
@@ -413,8 +416,8 @@
         w_utr_up: w_utr_up {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <30>;
-            tap-ms = <30>;
+            wait-ms = <10>;
+            tap-ms = <10>;
             bindings =
                 <&macro_press &kp LALT>,
                 <&macro_tap &kp KP_N0 &kp KP_N2 &kp KP_N2 &kp KP_N0>,
@@ -430,8 +433,8 @@
         w_ici_lo: w_ici_lo {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <30>;
-            tap-ms = <30>;
+            wait-ms = <10>;
+            tap-ms = <10>;
             bindings =
                 <&macro_press &kp LALT>,
                 <&macro_tap &kp KP_N0 &kp KP_N2 &kp KP_N3 &kp KP_N8>,
@@ -441,8 +444,8 @@
         w_ici_up: w_ici_up {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <30>;
-            tap-ms = <30>;
+            wait-ms = <10>;
+            tap-ms = <10>;
             bindings =
                 <&macro_press &kp LALT>,
                 <&macro_tap &kp KP_N0 &kp KP_N2 &kp KP_N0 &kp KP_N6>,
@@ -458,8 +461,8 @@
         w_itr_lo: w_itr_lo {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <30>;
-            tap-ms = <30>;
+            wait-ms = <10>;
+            tap-ms = <10>;
             bindings =
                 <&macro_press &kp LALT>,
                 <&macro_tap &kp KP_N0 &kp KP_N2 &kp KP_N3 &kp KP_N9>,
@@ -469,8 +472,8 @@
         w_itr_up: w_itr_up {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <30>;
-            tap-ms = <30>;
+            wait-ms = <10>;
+            tap-ms = <10>;
             bindings =
                 <&macro_press &kp LALT>,
                 <&macro_tap &kp KP_N0 &kp KP_N2 &kp KP_N0 &kp KP_N7>,
@@ -486,8 +489,8 @@
         w_oci_lo: w_oci_lo {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <30>;
-            tap-ms = <30>;
+            wait-ms = <10>;
+            tap-ms = <10>;
             bindings =
                 <&macro_press &kp LALT>,
                 <&macro_tap &kp KP_N0 &kp KP_N2 &kp KP_N4 &kp KP_N4>,
@@ -497,8 +500,8 @@
         w_oci_up: w_oci_up {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <30>;
-            tap-ms = <30>;
+            wait-ms = <10>;
+            tap-ms = <10>;
             bindings =
                 <&macro_press &kp LALT>,
                 <&macro_tap &kp KP_N0 &kp KP_N2 &kp KP_N1 &kp KP_N2>,
@@ -514,8 +517,8 @@
         w_oe_lo: w_oe_lo {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <30>;
-            tap-ms = <30>;
+            wait-ms = <10>;
+            tap-ms = <10>;
             bindings =
                 <&macro_press &kp LALT>,
                 <&macro_tap &kp KP_N0 &kp KP_N1 &kp KP_N5 &kp KP_N6>,
@@ -525,8 +528,8 @@
         w_oe_up: w_oe_up {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <30>;
-            tap-ms = <30>;
+            wait-ms = <10>;
+            tap-ms = <10>;
             bindings =
                 <&macro_press &kp LALT>,
                 <&macro_tap &kp KP_N0 &kp KP_N1 &kp KP_N4 &kp KP_N0>,
@@ -542,8 +545,8 @@
         w_laquo: w_laquo {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <30>;
-            tap-ms = <30>;
+            wait-ms = <10>;
+            tap-ms = <10>;
             bindings =
                 <&macro_press &kp LALT>,
                 <&macro_tap &kp KP_N0 &kp KP_N1 &kp KP_N7 &kp KP_N1>,
@@ -553,8 +556,8 @@
         w_raquo: w_raquo {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <30>;
-            tap-ms = <30>;
+            wait-ms = <10>;
+            tap-ms = <10>;
             bindings =
                 <&macro_press &kp LALT>,
                 <&macro_tap &kp KP_N0 &kp KP_N1 &kp KP_N8 &kp KP_N7>,
@@ -564,8 +567,8 @@
         w_euro: w_euro {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <30>;
-            tap-ms = <30>;
+            wait-ms = <10>;
+            tap-ms = <10>;
             bindings =
                 <&macro_press &kp LALT>,
                 <&macro_tap &kp KP_N0 &kp KP_N1 &kp KP_N2 &kp KP_N8>,
@@ -575,8 +578,8 @@
         w_mdash: w_mdash {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <30>;
-            tap-ms = <30>;
+            wait-ms = <10>;
+            tap-ms = <10>;
             bindings =
                 <&macro_press &kp LALT>,
                 <&macro_tap &kp KP_N0 &kp KP_N1 &kp KP_N5 &kp KP_N1>,
@@ -586,8 +589,8 @@
         w_ellip: w_ellip {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <30>;
-            tap-ms = <30>;
+            wait-ms = <10>;
+            tap-ms = <10>;
             bindings =
                 <&macro_press &kp LALT>,
                 <&macro_tap &kp KP_N0 &kp KP_N1 &kp KP_N3 &kp KP_N3>,
@@ -599,8 +602,8 @@
         l_eac_lo: l_eac_lo {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <30>;
-            tap-ms = <30>;
+            wait-ms = <10>;
+            tap-ms = <10>;
             bindings =
                 <&macro_tap &kp LC(LS(U))>,
                 <&macro_tap &kp E &kp N9>,
@@ -610,8 +613,8 @@
         l_eac_up: l_eac_up {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <30>;
-            tap-ms = <30>;
+            wait-ms = <10>;
+            tap-ms = <10>;
             bindings =
                 <&macro_tap &kp LC(LS(U))>,
                 <&macro_tap &kp C &kp N9>,
@@ -627,8 +630,8 @@
         l_egr_lo: l_egr_lo {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <30>;
-            tap-ms = <30>;
+            wait-ms = <10>;
+            tap-ms = <10>;
             bindings =
                 <&macro_tap &kp LC(LS(U))>,
                 <&macro_tap &kp E &kp N8>,
@@ -638,8 +641,8 @@
         l_egr_up: l_egr_up {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <30>;
-            tap-ms = <30>;
+            wait-ms = <10>;
+            tap-ms = <10>;
             bindings =
                 <&macro_tap &kp LC(LS(U))>,
                 <&macro_tap &kp C &kp N8>,
@@ -655,8 +658,8 @@
         l_eci_lo: l_eci_lo {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <30>;
-            tap-ms = <30>;
+            wait-ms = <10>;
+            tap-ms = <10>;
             bindings =
                 <&macro_tap &kp LC(LS(U))>,
                 <&macro_tap &kp E &kp A>,
@@ -666,8 +669,8 @@
         l_eci_up: l_eci_up {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <30>;
-            tap-ms = <30>;
+            wait-ms = <10>;
+            tap-ms = <10>;
             bindings =
                 <&macro_tap &kp LC(LS(U))>,
                 <&macro_tap &kp C &kp A>,
@@ -683,8 +686,8 @@
         l_etr_lo: l_etr_lo {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <30>;
-            tap-ms = <30>;
+            wait-ms = <10>;
+            tap-ms = <10>;
             bindings =
                 <&macro_tap &kp LC(LS(U))>,
                 <&macro_tap &kp E &kp B>,
@@ -694,8 +697,8 @@
         l_etr_up: l_etr_up {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <30>;
-            tap-ms = <30>;
+            wait-ms = <10>;
+            tap-ms = <10>;
             bindings =
                 <&macro_tap &kp LC(LS(U))>,
                 <&macro_tap &kp C &kp B>,
@@ -711,8 +714,8 @@
         l_agr_lo: l_agr_lo {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <30>;
-            tap-ms = <30>;
+            wait-ms = <10>;
+            tap-ms = <10>;
             bindings =
                 <&macro_tap &kp LC(LS(U))>,
                 <&macro_tap &kp E &kp N0>,
@@ -722,8 +725,8 @@
         l_agr_up: l_agr_up {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <30>;
-            tap-ms = <30>;
+            wait-ms = <10>;
+            tap-ms = <10>;
             bindings =
                 <&macro_tap &kp LC(LS(U))>,
                 <&macro_tap &kp C &kp N0>,
@@ -739,8 +742,8 @@
         l_aci_lo: l_aci_lo {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <30>;
-            tap-ms = <30>;
+            wait-ms = <10>;
+            tap-ms = <10>;
             bindings =
                 <&macro_tap &kp LC(LS(U))>,
                 <&macro_tap &kp E &kp N2>,
@@ -750,8 +753,8 @@
         l_aci_up: l_aci_up {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <30>;
-            tap-ms = <30>;
+            wait-ms = <10>;
+            tap-ms = <10>;
             bindings =
                 <&macro_tap &kp LC(LS(U))>,
                 <&macro_tap &kp C &kp N2>,
@@ -767,8 +770,8 @@
         l_cce_lo: l_cce_lo {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <30>;
-            tap-ms = <30>;
+            wait-ms = <10>;
+            tap-ms = <10>;
             bindings =
                 <&macro_tap &kp LC(LS(U))>,
                 <&macro_tap &kp E &kp N7>,
@@ -778,8 +781,8 @@
         l_cce_up: l_cce_up {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <30>;
-            tap-ms = <30>;
+            wait-ms = <10>;
+            tap-ms = <10>;
             bindings =
                 <&macro_tap &kp LC(LS(U))>,
                 <&macro_tap &kp C &kp N7>,
@@ -795,8 +798,8 @@
         l_ugr_lo: l_ugr_lo {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <30>;
-            tap-ms = <30>;
+            wait-ms = <10>;
+            tap-ms = <10>;
             bindings =
                 <&macro_tap &kp LC(LS(U))>,
                 <&macro_tap &kp F &kp N9>,
@@ -806,8 +809,8 @@
         l_ugr_up: l_ugr_up {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <30>;
-            tap-ms = <30>;
+            wait-ms = <10>;
+            tap-ms = <10>;
             bindings =
                 <&macro_tap &kp LC(LS(U))>,
                 <&macro_tap &kp D &kp N9>,
@@ -823,8 +826,8 @@
         l_uci_lo: l_uci_lo {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <30>;
-            tap-ms = <30>;
+            wait-ms = <10>;
+            tap-ms = <10>;
             bindings =
                 <&macro_tap &kp LC(LS(U))>,
                 <&macro_tap &kp F &kp B>,
@@ -834,8 +837,8 @@
         l_uci_up: l_uci_up {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <30>;
-            tap-ms = <30>;
+            wait-ms = <10>;
+            tap-ms = <10>;
             bindings =
                 <&macro_tap &kp LC(LS(U))>,
                 <&macro_tap &kp D &kp B>,
@@ -851,8 +854,8 @@
         l_utr_lo: l_utr_lo {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <30>;
-            tap-ms = <30>;
+            wait-ms = <10>;
+            tap-ms = <10>;
             bindings =
                 <&macro_tap &kp LC(LS(U))>,
                 <&macro_tap &kp F &kp C>,
@@ -862,8 +865,8 @@
         l_utr_up: l_utr_up {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <30>;
-            tap-ms = <30>;
+            wait-ms = <10>;
+            tap-ms = <10>;
             bindings =
                 <&macro_tap &kp LC(LS(U))>,
                 <&macro_tap &kp D &kp C>,
@@ -879,8 +882,8 @@
         l_ici_lo: l_ici_lo {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <30>;
-            tap-ms = <30>;
+            wait-ms = <10>;
+            tap-ms = <10>;
             bindings =
                 <&macro_tap &kp LC(LS(U))>,
                 <&macro_tap &kp E &kp E>,
@@ -890,8 +893,8 @@
         l_ici_up: l_ici_up {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <30>;
-            tap-ms = <30>;
+            wait-ms = <10>;
+            tap-ms = <10>;
             bindings =
                 <&macro_tap &kp LC(LS(U))>,
                 <&macro_tap &kp C &kp E>,
@@ -907,8 +910,8 @@
         l_itr_lo: l_itr_lo {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <30>;
-            tap-ms = <30>;
+            wait-ms = <10>;
+            tap-ms = <10>;
             bindings =
                 <&macro_tap &kp LC(LS(U))>,
                 <&macro_tap &kp E &kp F>,
@@ -918,8 +921,8 @@
         l_itr_up: l_itr_up {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <30>;
-            tap-ms = <30>;
+            wait-ms = <10>;
+            tap-ms = <10>;
             bindings =
                 <&macro_tap &kp LC(LS(U))>,
                 <&macro_tap &kp C &kp F>,
@@ -935,8 +938,8 @@
         l_oci_lo: l_oci_lo {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <30>;
-            tap-ms = <30>;
+            wait-ms = <10>;
+            tap-ms = <10>;
             bindings =
                 <&macro_tap &kp LC(LS(U))>,
                 <&macro_tap &kp F &kp N4>,
@@ -946,8 +949,8 @@
         l_oci_up: l_oci_up {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <30>;
-            tap-ms = <30>;
+            wait-ms = <10>;
+            tap-ms = <10>;
             bindings =
                 <&macro_tap &kp LC(LS(U))>,
                 <&macro_tap &kp D &kp N4>,
@@ -963,8 +966,8 @@
         l_oe_lo: l_oe_lo {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <30>;
-            tap-ms = <30>;
+            wait-ms = <10>;
+            tap-ms = <10>;
             bindings =
                 <&macro_tap &kp LC(LS(U))>,
                 <&macro_tap &kp N1 &kp N5 &kp N3>,
@@ -974,8 +977,8 @@
         l_oe_up: l_oe_up {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <30>;
-            tap-ms = <30>;
+            wait-ms = <10>;
+            tap-ms = <10>;
             bindings =
                 <&macro_tap &kp LC(LS(U))>,
                 <&macro_tap &kp N1 &kp N5 &kp N2>,
@@ -991,8 +994,8 @@
         l_laquo: l_laquo {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <30>;
-            tap-ms = <30>;
+            wait-ms = <10>;
+            tap-ms = <10>;
             bindings =
                 <&macro_tap &kp LC(LS(U))>,
                 <&macro_tap &kp A &kp B>,
@@ -1002,8 +1005,8 @@
         l_raquo: l_raquo {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <30>;
-            tap-ms = <30>;
+            wait-ms = <10>;
+            tap-ms = <10>;
             bindings =
                 <&macro_tap &kp LC(LS(U))>,
                 <&macro_tap &kp B &kp B>,
@@ -1013,8 +1016,8 @@
         l_euro: l_euro {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <30>;
-            tap-ms = <30>;
+            wait-ms = <10>;
+            tap-ms = <10>;
             bindings =
                 <&macro_tap &kp LC(LS(U))>,
                 <&macro_tap &kp N2 &kp N0 &kp A &kp C>,
@@ -1024,8 +1027,8 @@
         l_mdash: l_mdash {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <30>;
-            tap-ms = <30>;
+            wait-ms = <10>;
+            tap-ms = <10>;
             bindings =
                 <&macro_tap &kp LC(LS(U))>,
                 <&macro_tap &kp N2 &kp N0 &kp N1 &kp N4>,
@@ -1035,8 +1038,8 @@
         l_ellip: l_ellip {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <30>;
-            tap-ms = <30>;
+            wait-ms = <10>;
+            tap-ms = <10>;
             bindings =
                 <&macro_tap &kp LC(LS(U))>,
                 <&macro_tap &kp N2 &kp N0 &kp N2 &kp N6>,
@@ -1116,17 +1119,17 @@
         // +-------+-------+-------+-------+-------+-------+   +-------+-------+-------+-------+-------+-------+
         // |   `   |   Z   |   X   |   C   |   V   |   B   |   |   N   |   M   |   ,   |   .   |   /   |   \   |
         // +-------+-------+-------+-------+-------+-------+   +-------+-------+-------+-------+-------+-------+
-        //                         | SPACE |NAV/DEV|SOURIS |   | ENTER |  ACC  |
-        //                                 | BSPC  | CTRL  |   |  SYM  |
+        //                         |SOURIS |  SYM  | ENTER |   | SPACE |  ACC  |
+        //                                 | CTRL  | BSPC  |   |NAV/DEV|
         base {
             display-name = "Base";
             bindings = <
-&kp ESC     &kp N1       &kp N2       &kp N3        &kp N4           &kp N5         &kp N6     &kp N7         &kp N8        &kp N9       &kp N0          &kp EQUAL
-&kp TAB     &kp Q        &kp W        &kp E         &kp R            &kp T          &kp Y      &kp U          &kp I         &kp O        &kp P           &kp MINUS
-&kp LSHIFT  &hml LGUI A  &hml LALT S  &hml LCTRL D  &hml LSHIFT F    &kp G          &kp H      &hmr RSHIFT J  &hmr RCTRL K  &hmr LALT L  &hmr RGUI SEMI  &kp SQT
-&kp GRAVE   &kp Z        &kp X        &kp C         &kp V            &kp B          &kp N      &kp M          &kp COMMA     &kp DOT      &kp SLASH       &kp BSLH
-                                      &kp SPACE     &navdev NAV DEV  &tog SOURIS    &kp ENTER  &mo ACC
-                                                    &kp BSPC         &kp LCTRL      &mo SYM
+&kp ESC     &kp N1       &kp N2       &kp N3        &kp N4         &kp N5       &kp N6           &kp N7         &kp N8        &kp N9       &kp N0          &kp EQUAL
+&kp TAB     &kp Q        &kp W        &kp E         &kp R          &kp T        &kp Y            &kp U          &kp I         &kp O        &kp P           &kp MINUS
+&kp LSHIFT  &hml LGUI A  &hml LALT S  &hml LCTRL D  &hml LSHIFT F  &kp G        &kp H            &hmr RSHIFT J  &hmr RCTRL K  &hmr LALT L  &hmr RGUI SEMI  &kp SQT
+&kp GRAVE   &kp Z        &kp X        &kp C         &kp V          &kp B        &kp N            &kp M          &kp COMMA     &kp DOT      &kp SLASH       &kp BSLH
+                                      &tog SOURIS   &mo SYM        &kp ENTER    &kp SPACE        &mo ACC
+                                                    &kp LCTRL      &kp BSPC     &navdev NAV DEV
             >;
             sensor-bindings = <&scroll_vertical_encoder>, <&scroll_horizontal_encoder>;
         };
@@ -1143,17 +1146,17 @@
         // +-------+-------+-------+-------+-------+-------+   +-------+-------+-------+-------+-------+-------+
         // |       |  C-Z  |  C-X  |  C-C  |  C-V  |  C-Y  |   |       |       |       |       |       |       |
         // +-------+-------+-------+-------+-------+-------+   +-------+-------+-------+-------+-------+-------+
-        //                         | LCLK  |SCROLL |SOURIS |   |       |       |
+        //                         |SOURIS |SCROLL | LCLK  |   |       |       |
         //                                 | SNIP  | RCLK  |   |       |
         souris {
             display-name = "Souris";
             bindings = <
-&tog SOURIS  &ls_mclk   &none      &none      &none        &none          &trans  &trans  &trans  &trans  &trans  &trans
-&trans       &trans     &mkp MB4   &mkp MB5   &tog SCROLL  &tog SNIP      &trans  &trans  &trans  &trans  &trans  &trans
-&kp LSHIFT   &kp LCTRL  &mkp MCLK  &mkp RCLK  &mkp LCLK    &drag_on       &trans  &trans  &trans  &trans  &trans  &trans
-&trans       &kp LC(Z)  &kp LC(X)  &kp LC(C)  &kp LC(V)    &kp LC(Y)      &trans  &trans  &trans  &trans  &trans  &trans
-                                   &mkp LCLK  &mo SCROLL   &tog SOURIS    &trans  &trans
-                                              &mo SNIP     &mkp RCLK      &trans
+&tog SOURIS  &ls_mclk   &none      &none        &none        &none        &trans  &trans  &trans  &trans  &trans  &trans
+&trans       &trans     &mkp MB4   &mkp MB5     &tog SCROLL  &tog SNIP    &trans  &trans  &trans  &trans  &trans  &trans
+&kp LSHIFT   &kp LCTRL  &mkp MCLK  &mkp RCLK    &mkp LCLK    &drag_on     &trans  &trans  &trans  &trans  &trans  &trans
+&trans       &kp LC(Z)  &kp LC(X)  &kp LC(C)    &kp LC(V)    &kp LC(Y)    &trans  &trans  &trans  &trans  &trans  &trans
+                                   &tog SOURIS  &mo SCROLL   &mkp LCLK    &trans  &trans
+                                                &mo SNIP     &mkp RCLK    &trans
             >;
             sensor-bindings = <&scroll_vertical_encoder>, <&scroll_horizontal_encoder>;
         };
@@ -1213,34 +1216,34 @@
         };
 
         // ══════════════════════════════════════════════════════════════════════
-        // Layer 4 NAV - maintien du pouce 49
+        // Layer 4 NAV - maintien du pouce 55 ; fleches a gauche, raccourcis et mods a droite
         // ══════════════════════════════════════════════════════════════════════
         // +-------+-------+-------+-------+-------+-------+   +-------+-------+-------+-------+-------+-------+
         // |  F1   |  F2   |  F3   |  F4   |  F5   |  F6   |   |  F7   |  F8   |  F9   |  F10  |  F11  |  F12  |
         // +-------+-------+-------+-------+-------+-------+   +-------+-------+-------+-------+-------+-------+
-        // |       |C-S-TAB|  C-W  | C-TAB |  C-F  |  C-S  |   | PGUP  | HOME  |  UP   |  END  |  DEL  |       |
+        // |       | PGUP  | HOME  |  UP   |  END  |  DEL  |   |C-S-TAB|  C-W  | C-TAB |  C-F  |  C-S  |       |
         // +-------+-------+-------+-------+-------+-------+   +-------+-------+-------+-------+-------+-------+
-        // |       |  GUI  |  ALT  | CTRL  | SHIFT |  C-A  |   | PGDN  | LEFT  | DOWN  | RIGHT |       |       |
+        // |       | PGDN  | LEFT  | DOWN  | RIGHT |       |   |  C-A  | SHIFT | CTRL  |  ALT  |  GUI  |       |
         // +-------+-------+-------+-------+-------+-------+   +-------+-------+-------+-------+-------+-------+
-        // |       |  C-Z  |  C-X  |  C-C  |  C-V  |  C-Y  |   |C-LEFT |C-RIGHT|       |       |       |       |
+        // |       |       |C-LEFT |       |C-RIGHT|       |   |  C-Z  |  C-X  |  C-C  |  C-V  |  C-Y  |       |
         // +-------+-------+-------+-------+-------+-------+   +-------+-------+-------+-------+-------+-------+
         //                         |       |       |       |   |       |       |
         //                                 |       |       |   |       |
         nav {
             display-name = "Nav";
             bindings = <
-&kp F1  &kp F2           &kp F3     &kp F4       &kp F5      &kp F6       &kp F7        &kp F8         &kp F9    &kp F10    &kp F11  &kp F12
-&trans  &kp LC(LS(TAB))  &kp LC(W)  &kp LC(TAB)  &kp LC(F)   &kp LC(S)    &kp PG_UP     &kp HOME       &kp UP    &kp END    &kp DEL  &trans
-&trans  &kp LGUI         &kp LALT   &kp LCTRL    &kp LSHIFT  &kp LC(A)    &kp PG_DN     &kp LEFT       &kp DOWN  &kp RIGHT  &trans   &trans
-&trans  &kp LC(Z)        &kp LC(X)  &kp LC(C)    &kp LC(V)   &kp LC(Y)    &kp LC(LEFT)  &kp LC(RIGHT)  &trans    &trans     &trans   &trans
-                                    &trans       &trans      &trans       &trans        &trans
-                                                 &trans      &trans       &trans
+&kp F1  &kp F2     &kp F3        &kp F4    &kp F5         &kp F6     &kp F7           &kp F8      &kp F9       &kp F10    &kp F11    &kp F12
+&trans  &kp PG_UP  &kp HOME      &kp UP    &kp END        &kp DEL    &kp LC(LS(TAB))  &kp LC(W)   &kp LC(TAB)  &kp LC(F)  &kp LC(S)  &trans
+&trans  &kp PG_DN  &kp LEFT      &kp DOWN  &kp RIGHT      &trans     &kp LC(A)        &kp RSHIFT  &kp RCTRL    &kp LALT   &kp RGUI   &trans
+&trans  &trans     &kp LC(LEFT)  &trans    &kp LC(RIGHT)  &trans     &kp LC(Z)        &kp LC(X)   &kp LC(C)    &kp LC(V)  &kp LC(Y)  &trans
+                                 &trans    &trans         &trans     &trans           &trans
+                                           &trans         &trans     &trans
             >;
             sensor-bindings = <&scroll_vertical_encoder>, <&scroll_horizontal_encoder>;
         };
 
         // ══════════════════════════════════════════════════════════════════════
-        // Layer 5 DEV - appui court sur 49 (sticky layer, une seule touche)
+        // Layer 5 DEV - appui court sur 55 (sticky layer, une seule touche) ; un pouce annule
         // ══════════════════════════════════════════════════════════════════════
         // +-------+-------+-------+-------+-------+-------+   +-------+-------+-------+-------+-------+-------+
         // |  xxx  |  F8   |  F10  |  F11  | S-F11 |  C-\  |   |  C--  |  C-=  |  C-0  |  xxx  |  xxx  |  xxx  |
