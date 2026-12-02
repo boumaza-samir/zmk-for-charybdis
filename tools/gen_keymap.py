@@ -20,6 +20,7 @@ def kp(*xs): return ["&kp " + x for x in xs]
 LEFT = [*range(0, 6), *range(12, 18), *range(24, 30), *range(36, 42), 48, 49, 50, 53, 54]
 RIGHT = [*range(6, 12), *range(18, 24), *range(30, 36), *range(42, 48), 51, 52, 55]
 THUMBS = list(range(48, 56))
+THUMBS_WIN = [p for p in THUMBS if p not in (50, 51)]  # sans Entrée ni Espace
 assert sorted(LEFT + RIGHT) == list(range(56))
 
 # ── accents plug and play ──────────────────────────────────────────────────
@@ -126,18 +127,18 @@ def mk(name, disp, doc, r0, r1, r2, r3, th):
 
 L = []
 L.append(mk("base", "Base", "0 BASE - QWERTY + home row mods (A/S/D/F = GUI/ALT/CTRL/SHIFT, J/K/L/; = SHIFT/CTRL/ALT/GUI)",
-    kp("ESC", "N1", "N2", "N3", "N4", "N5", "N6", "N7", "N8", "N9", "N0", "EQUAL"),
+    kp("ESC", "N1", "N2", "N3", "N4", "N5", "N6", "N7", "N8", "N9", "N0", "DEL"),
     kp("TAB", "Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P", "MINUS"),
-    ["&kp LSHIFT", "&hml LGUI A", "&hml LALT S", "&hml LCTRL D", "&hml LSHIFT F", "&kp G",
-     "&kp H", "&hmr RSHIFT J", "&hmr RCTRL K", "&hmr LALT L", "&hmr RGUI SEMI", "&kp SQT"],
-    kp("GRAVE", "Z", "X", "C", "V", "B", "N", "M", "COMMA", "DOT", "SLASH", "BSLH"),
-    ["&tog SOURIS", "&mo SYM", "&kp ENTER", "&kp SPACE", "&mo ACC",
-     "&kp LCTRL", "&kp BSPC", "&navdev NAV DEV"]))
+    ["&kp LCTRL", "&hml_win LGUI A", "&hml LALT S", "&hml LCTRL D", "&hml LSHIFT F", "&kp G",
+     "&kp H", "&hmr RSHIFT J", "&hmr RCTRL K", "&hmr LALT L", "&hmr_win RGUI SEMI", "&kp SQT"],
+    kp("LSHIFT", "Z", "X", "C", "V", "B", "N", "M", "COMMA", "DOT", "SLASH", "BSLH"),
+    ["&tog SOURIS", "&kp BSPC", "&kp ENTER", "&kp SPACE", "&mo ACC",
+     "&kp TAB", "&mo SYM", "&navdev NAV DEV"]))
 
 L.append(mk("souris", "Souris", "1 SOURIS - toggle ; main droite transparente",
     ["&tog SOURIS", "&ls_mclk", N, N, N, N] + [T] * 6,
     [T, T, "&mkp MB4", "&mkp MB5", "&tog SCROLL", "&tog SNIP"] + [T] * 6,
-    ["&kp LSHIFT", "&kp LCTRL", "&mkp MCLK", "&mkp RCLK", "&mkp LCLK", "&drag_on"] + [T] * 6,
+    [T, "&kp LSHIFT", "&mkp MCLK", "&mkp RCLK", "&mkp LCLK", "&drag_on"] + [T] * 6,
     [T, "&kp LC(Z)", "&kp LC(X)", "&kp LC(C)", "&kp LC(V)", "&kp LC(Y)"] + [T] * 6,
     ["&tog SOURIS", "&mo SCROLL", "&mkp LCLK", T, T, "&mo SNIP", "&mkp RCLK", T]))
 
@@ -152,19 +153,19 @@ def acc_layer(o, name, disp, doc):
 
 L.append(acc_layer("w", "acc", "Accents", "2 ACC - accents Windows (codes Alt, Verr Num actif) ; Shift au pouce (54) pour les majuscules"))
 
-L.append(mk("sym", "Sym", "3 SYM - ouvrants a gauche, fermants a droite (miroir)",
+L.append(mk("sym", "Sym", "3 SYM - maintien du pouce 54 ; symboles par frequence, paires ouvrant/fermant cote a cote a droite",
     [T] * 12,
-    [T] + kp("EXCL", "AT", "HASH", "DLLR", "PRCNT", "CARET", "AMPS", "STAR", "QMARK", "SLASH", "SEMI"),
-    [T] + kp("LESS_THAN", "LBRC", "LBKT", "LPAR", "EQUAL", "MINUS", "RPAR", "RBKT", "RBRC", "GREATER_THAN", "DQT"),
-    [T] + kp("TILDE", "PIPE", "GRAVE", "PLUS", "COLON") + [T, "&op_arrow", "&op_neq", "&op_and", "&op_or", T],
+    [T] + kp("EXCL", "PLUS", "DLLR", "PRCNT", "CARET", "MINUS", "LBKT", "RBKT", "SEMI", "STAR", "HASH"),
+    [T] + kp("GRAVE", "TILDE", "SLASH", "BSLH", "PIPE", "EQUAL", "LPAR", "RPAR", "DQT", "UNDER", "COLON"),
+    [T, "&op_arrow", "&op_neq", "&op_and", "&op_or"] + kp("QMARK", "AMPS", "LBRC", "RBRC", "LESS_THAN", "GREATER_THAN", "AT"),
     [T] * 8))
 
 L.append(mk("nav", "Nav", "4 NAV - maintien du pouce 55 ; fleches a gauche, raccourcis et mods a droite",
     kp("F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12"),
-    [T] + kp("PG_UP", "HOME", "UP", "END", "DEL", "LC(LS(TAB))", "LC(W)", "LC(TAB)", "LC(F)", "LC(S)") + [T],
+    [T] + kp("PG_UP", "HOME", "UP", "END", "DEL", "LC(LS(TAB))", "LC(TAB)", "LC(F)", "LC(S)", "LC(W)") + [T],
     # LALT (et non RALT) en 33 : RALT = AltGr sur les dispositions internationales
     [T] + kp("PG_DN", "LEFT", "DOWN", "RIGHT") + [T] + kp("LC(A)", "RSHIFT", "RCTRL", "LALT", "RGUI") + [T],
-    [T, T, "&kp LC(LEFT)", T, "&kp LC(RIGHT)", T] + kp("LC(Z)", "LC(X)", "LC(C)", "LC(V)", "LC(Y)") + [T],
+    [T, "&kp KP_NUM", "&kp LC(LEFT)", T, "&kp LC(RIGHT)", T] + kp("LC(Z)", "LC(X)", "LC(C)", "LC(V)", "LC(Y)") + [T],
     [T] * 8))
 
 L.append(mk("dev", "Dev", "5 DEV - appui court sur 55 (sticky layer, une seule touche) ; un pouce annule",
@@ -177,7 +178,7 @@ L.append(mk("dev", "Dev", "5 DEV - appui court sur 55 (sticky layer, une seule t
              "LC(LS(P))", "LC(LS(F))", "LC(GRAVE)", "LS(LA(F))", "LC(LS(E))") + [N],
     [N] * 8))
 
-L.append(mk("rgl", "Reglages", "6 RGL - NAV + SYM maintenus ensemble (conditional layer)",
+L.append(mk("rgl", "Reglages", "6 RGL - NAV (55) + SYM (54) maintenus ensemble (conditional layer)",
     ["&bootloader"] + [N] * 10 + ["&bootloader"],
     ["&tog LNX", "&bt BT_SEL 0", "&bt BT_SEL 1", "&bt BT_SEL 2", "&bt BT_CLR", "&out OUT_TOG"] + [N] * 6,
     ["&sys_reset"] + kp("C_PREV", "C_PP", "C_NEXT", "C_MUTE") + [N, N] + kp("C_VOL_DN", "C_VOL_UP") + [N, N, "&sys_reset"],
@@ -196,8 +197,8 @@ L.append(acc_layer("l", "acc_lnx", "Accents Linux", "10 ACC_LNX - accents Linux 
 _rgl = next(l for l in L if l["name"] == "rgl"); _fl = [b for r in _rgl["rows"] for b in r]
 assert _fl[12] == "&tog LNX" and _fl[25] == "&kp C_PREV" and _fl[37] == "&kp CAPS" and _fl[38] == "&kp KP_NUM"
 _lnx = next(l for l in L if l["name"] == "lnx"); assert _lnx["th"][52 - 48] == "&mo ACC_LNX"
-assert L[0]["th"] == ["&tog SOURIS", "&mo SYM", "&kp ENTER", "&kp SPACE", "&mo ACC",
-                      "&kp LCTRL", "&kp BSPC", "&navdev NAV DEV"]
+assert L[0]["th"] == ["&tog SOURIS", "&kp BSPC", "&kp ENTER", "&kp SPACE", "&mo ACC",
+                      "&kp TAB", "&mo SYM", "&navdev NAV DEV"]
 
 LABELS.update({
     "&trans": "", "&none": "xxx", "&bootloader": "BOOT", "&sys_reset": "RESET",
@@ -210,9 +211,9 @@ LABELS.update({
     "&kp QMARK": "?", "&kp SEMI": ";", "&kp LESS_THAN": "<", "&kp GREATER_THAN": ">",
     "&kp LBRC": "{", "&kp RBRC": "}", "&kp LBKT": "[", "&kp RBKT": "]", "&kp LPAR": "(",
     "&kp RPAR": ")", "&kp DQT": "\"", "&kp TILDE": "~", "&kp PIPE": "|", "&kp PLUS": "+",
-    "&kp COLON": ":", "&hml LGUI A": "A/GUI", "&hml LALT S": "S/ALT", "&hml LCTRL D": "D/CTL",
+    "&kp COLON": ":", "&kp UNDER": "_", "&hml_win LGUI A": "A/GUI", "&hml LALT S": "S/ALT", "&hml LCTRL D": "D/CTL",
     "&hml LSHIFT F": "F/SFT", "&hmr RSHIFT J": "J/SFT", "&hmr RCTRL K": "K/CTL",
-    "&hmr LALT L": "L/ALT", "&hmr RGUI SEMI": ";/GUI", "&navdev NAV DEV": "NAV/DEV",
+    "&hmr LALT L": "L/ALT", "&hmr_win RGUI SEMI": ";/GUI", "&navdev NAV DEV": "NAV/DEV",
     "&tog SOURIS": "SOURIS", "&mo ACC": "ACC", "&mo SYM": "SYM", "&ls_mclk": "S+MCLK",
     "&mkp MB4": "MB4", "&mkp MB5": "MB5", "&tog SCROLL": "tSCRL", "&tog SNIP": "tSNIP", "&tog LNX": "tLNX", "&kp KP_NUM": "NUMLK",
     "&mo ACC_LNX": "ACC_LNX",
@@ -313,8 +314,9 @@ src = f"""// ══════════════════════�
 //              48 49 50 = pouces gauche haut (ext -> int) | 51 52 = droite haut (int -> ext)
 //              53 54    = pouces gauche bas  (ext -> int) | 55    = droite bas
 //
-//  Pouces BASE : 48 SOURIS  49 SYM  50 Entree | 51 Espace  52 ACC
-//                53 Ctrl    54 Retour arriere | 55 NAV (maintenu) / DEV (appui court)
+//  Pouces BASE : 48 SOURIS  49 Retour arriere  50 Entree | 51 Espace  52 ACC
+//                53 Tab     54 SYM                       | 55 NAV (maintenu) / DEV (appui court)
+//  RGL : maintenir 54 (SYM) + 55 (NAV)
 //
 //  Accents : codes Alt (Windows, Verr Num actif) ou Ctrl+Shift+U (Linux, sélecteur
 //  NAV+SYM → touche OS). Aucun logiciel ni réglage système requis.
@@ -419,6 +421,22 @@ src = f"""// ══════════════════════�
             hold-trigger-on-release;
         }};
 
+        // hml_win : comme hml, mais Entree (50) et Espace (51) ne declenchent pas Win
+        hml_win: hml_win {{
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            flavor = "balanced";
+            tapping-term-ms = <280>;
+            quick-tap-ms = <175>;
+            require-prior-idle-ms = <150>;
+            bindings = <&kp>, <&kp>;
+            hold-trigger-key-positions = <
+{positions(RIGHT[:24])}
+                {' '.join(map(str, THUMBS_WIN))}
+            >;
+            hold-trigger-on-release;
+        }};
+
         // hmr : mods main DROITE -> hold uniquement si touche GAUCHE ou pouce
         hmr: hmr {{
             compatible = "zmk,behavior-hold-tap";
@@ -431,6 +449,22 @@ src = f"""// ══════════════════════�
             hold-trigger-key-positions = <
 {positions(LEFT[:24])}
                 {' '.join(map(str, THUMBS))}
+            >;
+            hold-trigger-on-release;
+        }};
+
+        // hmr_win : comme hmr, mais Entree (50) et Espace (51) ne declenchent pas Win
+        hmr_win: hmr_win {{
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            flavor = "balanced";
+            tapping-term-ms = <280>;
+            quick-tap-ms = <175>;
+            require-prior-idle-ms = <150>;
+            bindings = <&kp>, <&kp>;
+            hold-trigger-key-positions = <
+{positions(LEFT[:24])}
+                {' '.join(map(str, THUMBS_WIN))}
             >;
             hold-trigger-on-release;
         }};
