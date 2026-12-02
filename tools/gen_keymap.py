@@ -272,6 +272,32 @@ def bindings_block(l):
         lines.append(f"{left}    {right}".rstrip())
     return "\n".join(lines)
 
+# ── combos (BASE uniquement) ───────────────────────────────────────────────
+# name, touches, positions, binding, action
+COMBOS = [
+    ("combo_undo", "Z+X", (37, 38), "&kp LC(Z)", "annuler"),
+    ("combo_copy", "X+C", (38, 39), "&kp LC(C)", "copier"),
+    ("combo_paste", "C+V", (39, 40), "&kp LC(V)", "coller"),
+    ("combo_select_all", "V+B", (40, 41), "&kp LC(A)", "tout selectionner"),
+]
+_base = [b for r in L[0]["rows"] for b in r]
+for _, keys, pos, *_r in COMBOS:
+    assert [_base[p] for p in pos] == kp(*keys.split("+")), keys
+
+def combo(name, keys, pos, binding, action):
+    return f"""        // {keys} : {action}
+        {name} {{
+            timeout-ms = <40>;
+            require-prior-idle-ms = <150>;
+            key-positions = <{' '.join(map(str, pos))}>;
+            bindings = <{binding}>;
+            layers = <BASE>;
+        }};
+"""
+combos_txt = "\n".join(combo(*c) for c in COMBOS)
+combos_head = "\n".join(f"//    {k} ({p[0]} {p[1]}) : {b[4:].replace('LC(', 'Ctrl+').rstrip(')')} ({a})"
+                        for _, k, p, b, a in COMBOS)
+
 # ── assemble ───────────────────────────────────────────────────────────────
 behav = {}
 for o, osname in OSES:
@@ -317,6 +343,9 @@ src = f"""// ══════════════════════�
 //  Pouces BASE : 48 SOURIS  49 Retour arriere  50 Entree | 51 Espace  52 ACC
 //                53 Tab     54 SYM                       | 55 NAV (maintenu) / DEV (appui court)
 //  RGL : maintenir 54 (SYM) + 55 (NAV)
+//
+//  Combos (BASE uniquement, 40 ms, apres 150 ms sans frappe) :
+{combos_head}
 //
 //  Accents : codes Alt (Windows, Verr Num actif) ou Ctrl+Shift+U (Linux, sélecteur
 //  NAV+SYM → touche OS). Aucun logiciel ni réglage système requis.
@@ -402,6 +431,12 @@ src = f"""// ══════════════════════�
             then-layer = <RGL>;
         }};
     }};
+
+    // ─── Combos (BASE uniquement) ─────────────────────────────────────────────
+    combos {{
+        compatible = "zmk,combos";
+
+{combos_txt}    }};
 
     behaviors {{
         // ─── Home row mods ────────────────────────────────────────────────────
